@@ -1,43 +1,87 @@
 # - Build Z3 Prover .
-#  This Script build Z3 as ExternalProject
+#  This Script add and build Z3 Throem Prover as a cmake ExternalProject
+#  Writitin for qsym project https://github.com/wissem01chiha/qsym
 #  Require the follwing varibale to be set before calling 
 #       Z3_VERSION
-#       Python3_EXECUTABLE
+#       Z3_TRUST_SYSTEM_VERSION
+#       Python3_EXECUTABLE for old versions only 
+# Note this needs a suitbale version of python to be installed 
+# properlly, older Z3 version smay not work with last python3 release, 
+# python2 is out of support 
+# This script conatin patches for very old z3 version for compatibilty with projects
+# using leagcy versions
+# https://github.com/Z3Prover/z3.git
+
+cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
+
+find_package(Z3 ${Z3_VERSION} CONFIG QUIET)
+if(NOT Z3_FOUND)
+  if (NOT Z3_TRUST_SYSTEM_VERSION)
+    message(FATAL_ERROR "Couldn't locate Z3. If you want to trust that a 
+    suitable version is available nonetheless, \
+    configure CMake with -DZ3_TRUST_SYSTEM_VERSION=ON")
+  endif()
+endif()
+
 include(ExternalProject)
 
-find_package(Python3 REQUIRED COMPONENTS Interpreter)
+if(NOT DEFINED Z3_VERSION)
+  message(FATAL_ERROR 
+  "Z3 version must be specified with the Z3_VERSION variable.")
+endif()
 
-set(Z3_INSTALL_DIR "${CMAKE_BINARY_DIR}/third_party/z3")
-ExternalProject_Add(z3_external
+if(NOT DEFINED Z3_INSTALL_DIR)
+  set(Z3_INSTALL_DIR "${CMAKE_CURRENT_BINARY_DIR}/third_party/z3")
+endif()
+
+if(Z3_VERSION VERSION_LESS "4.8.0")
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  ExternalProject_Add(z3
     GIT_REPOSITORY https://github.com/Z3Prover/z3.git
     GIT_TAG z3-${Z3_VERSION}
     CMAKE_ARGS
-    -DCMAKE_INSTALL_PREFIX=<INSTALL_DIR>
-    -DBUILD_LIBZ3_SHARED=ON
+    -DBUILD_LIBZ3_SHARED=${BUILD_SHARED_LIBS}
+    -DENABLE_EXAMPLE_TARGETS=OFF
+    -DUSE_LIB_GMP=OFF
+    -DUSE_OPENMP=OFF
     -DPYTHON_EXECUTABLE=${Python3_EXECUTABLE}
-    BUILD_COMMAND ${CMAKE_COMMAND} --build <BINARY_DIR> --config $<CONFIG>
-    INSTALL_COMMAND ${CMAKE_COMMAND} --install <BINARY_DIR> --config $<CONFIG>
-    INSTALL_DIR "${Z3_INSTALL_DIR}"
-)
-ExternalProject_Add_Step(z3_external bootstrap
-    COMMAND ${Python3_EXECUTABLE} <SOURCE_DIR>/contrib/cmake/bootstrap.py create
-    DEPENDEES download
-    DEPENDERS configure
-)
-
-add_library(z3_external_library INTERFACE)
-add_dependencies(z3_external_library z3_external)
-target_include_directories(z3_external_library INTERFACE
-    "${Z3_INSTALL_DIR}/include")
-if (MSVC)
-    set(Z3_LIBRARY "${Z3_INSTALL_DIR}/lib/libz3.lib")
+    -DBUILD_PYTHON_BINDINGS=OFF
+    -DINSTALL_PYTHON_BINDINGS=OFF
+    -DBUILD_DOTNET_BINDINGS=OFF
+    -DINSTALL_DOTNET_BINDINGS=OFF
+    -DBUILD_JAVA_BINDINGS=OFF
+    -DINSTALL_JAVA_BINDINGS=OFF
+    -DENABLE_TRACING=FALSE
+    -DENABLE_TRACING_FOR_NON_DEBUG=FALSE
+  )
+  ExternalProject_Add_Step(
+      z3
+      bootstrap
+      COMMAND ${Python3_EXECUTABLE}
+              <SOURCE_DIR>/contrib/cmake/bootstrap.py create
+      DEPENDEES download
+      DEPENDERS configure
+  )
+  ExternalProject_Get_Property(z3 SOURCE_DIR)
+  set(Z3_SOURCE_DIR ${SOURCE_DIR})
+elseif(Z3_VERSION VERSION_LESS "4.11.0")
+    
 else()
-    set(Z3_LIBRARY
-    "${Z3_INSTALL_DIR}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}z3${CMAKE_SHARED_LIBRARY_SUFFIX}")
-endif()
-target_link_libraries(z3_external_library INTERFACE "${Z3_LIBRARY}")
-add_library(Z3::z3 ALIAS z3_external_library)
-
-set(Z3_INCLUDE_DIRS "${Z3_INSTALL_DIR}/include")
-set(Z3_LIBRARIES Z3::z3)
+  ExternalProject_Add(z3
+    GIT_REPOSITORY https://github.com/Z3Prover/z3.git
+    GIT_TAG z3-${Z3_VERSION}
+    CMAKE_ARGS
+    -DBUILD_LIBZ3_SHARED=${BUILD_SHARED_LIBS}
+    -DPYTHON_EXECUTABLE=${Python3_EXECUTABLE}
+    -DZ3_BUILD_EXECUTABLE=OFF
+    -DZ3_BUILD_TEST_EXECUTABLES=OFF
+    -DZ3_ENABLE_EXAMPLE_TARGETS=OFF
+    -DZ3_SINGLE_THREADED=OFF
+    -DZ3_USE_LIB_GMP=OFF
+    -DZ3_LINK_TIME_OPTIMIZATION=OFF
+    -DZ3_BUILD_DOCUMENTATION=OFF
+    -DWARNINGS_AS_ERRORS=OFF
+    -DZ3_BUILD_PYTHON_BINDINGS=OFF
+    -DZ3_BUILD_DOTNET_BINDINGS=OFF
+  )
 endif()
