@@ -35,7 +35,8 @@ set(Z3_VERSION "4.5.0" CACHE STRING "Z3 version")
 set(LLVM_VERSION "22.1.8")
 
 if(NOT DEFINED LLVM_VERSION)
-  message(FATAL_ERROR "LLVM version must be specified with the LLVM_VERSION variable.")
+  message(FATAL_ERROR
+  "LLVM version must be specified with the LLVM_VERSION variable.")
 endif()
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake")
@@ -46,6 +47,7 @@ add_definitions(${LLVM_DEFINITIONS})
 include_directories(SYSTEM ${LLVM_INCLUDE_DIRS})
 
 include(Z3)
+add_subdirectory(third_party)
 
 set(QsymSrc
   ${QSYM_SOURCE_DIR}/codegen/expr.cpp
@@ -63,14 +65,17 @@ set(QsymSrc
 
 add_library(QsymStatic STATIC ${QsymSrc})
 set_property(TARGET QsymStatic PROPERTY POSITION_INDEPENDENT_CODE 1)
+add_dependencies(QsymStatic z3)
 
 if(BUILD_SHARED_LIBS)
   add_library(QsymShared SHARED ${QsymSrc})
+  add_dependencies(QsymShared z3)
 endif()
 
-message(STATUS "Z3_SOURCE_DIR :${Z3_SOURCE_DIR} ")
+message(STATUS "Z3_SOURCE_DIR : ${Z3_SOURCE_DIR} ")
 target_include_directories(QsymStatic PUBLIC
   "${Z3_SOURCE_DIR}/src/api/c++"
+  "${Z3_SOURCE_DIR}/src/api"
   "${QSYM_SOURCE_DIR}")
 
 # We need to get the LLVM support component for llvm::APInt.
@@ -83,7 +88,9 @@ set(QsymDeps ${Z3_LIBRARIES} ${QSYM_LLVM_DEPS})
 # https://gitlab.kitware.com/cmake/cmake/-/issues/18090
 if(BUILD_SHARED_LIBS)
   target_link_libraries(QsymShared ${QsymDeps})
+  target_include_directories(QsymShared PUBLIC ${PIN_INCLUDE_DIRS})
 endif()
 target_link_libraries(QsymStatic ${QsymDeps})
 
-add_subdirectory(third_party)
+message(STATUS "PIN_INCLUDE_DIRS : ${PIN_INCLUDE_DIRS}")
+target_include_directories(QsymStatic PUBLIC ${PIN_INCLUDE_DIRS})
