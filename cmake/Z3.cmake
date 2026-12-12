@@ -48,8 +48,6 @@ if(Z3_VERSION VERSION_LESS "4.8.0")
     OUTPUT_STRIP_TRAILING_WHITESPACE
   )
   if(PYTHON_VERSION_STR VERSION_GREATER_EQUAL "3.12")
-    message(STATUS
-    "Z3 <= 4.8.0 and Python >= 3.12 detected, installing setuptools for legacy distutils compatibility")
     execute_process(
       COMMAND ${Python3_EXECUTABLE} -m pip install --user setuptools
       RESULT_VARIABLE SETUPTOOLS_RESULT

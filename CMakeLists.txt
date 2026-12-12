@@ -30,6 +30,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 option(Z3_TRUST_SYSTEM_VERSION "trust a suitable z3 installed version" ON)
+option(QSYM_TESTS_TARGETS "Enable building Qsym custom cmake test targts" OFF)
+
 # Qsym doesn't work with old versions of Z3
 set(Z3_VERSION "4.5.0" CACHE STRING "Z3 version")
 set(LLVM_VERSION "22.1.8")
@@ -92,5 +94,8 @@ if(BUILD_SHARED_LIBS)
 endif()
 target_link_libraries(QsymStatic ${QsymDeps})
 
-message(STATUS "PIN_INCLUDE_DIRS : ${PIN_INCLUDE_DIRS}")
 target_include_directories(QsymStatic PUBLIC ${PIN_INCLUDE_DIRS})
+
+if(QSYM_TESTS_TARGETS)
+  add_subdirectory(tests)
+endif()
