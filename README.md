@@ -1,8 +1,12 @@
-# QSYM: A Practical Concolic Execution Engine Tailored for Hybrid Fuzzing
+# QSYM
+
+A Practical Concolic Execution Engine Tailored for Hybrid Fuzzing
 
 ![GitHub License](https://img.shields.io/github/license/wissem01chiha/qsym)
+[![pre-commit.ci status](https://results.pre-commit.ci/badge/github/wissem01chiha/qsym/master.svg)](https://results.pre-commit.ci/latest/github/wissem01chiha/qsym/master)
 
 ## Environment
+
 - Tested on Ubuntu 14.04 64bit and 16.04 64bit
 
 ## Installation
