@@ -39,12 +39,9 @@ option(QSYM_TESTS_TARGETS "Enable building Qsym custom cmake test targts" OFF)
 
 # Qsym doesn't work with old versions of Z3
 set(Z3_VERSION "4.5.0" CACHE STRING "Z3 version")
-set(LLVM_VERSION "22.1.8")
 
-if(NOT DEFINED LLVM_VERSION)
-  message(FATAL_ERROR
-  "LLVM version must be specified with the LLVM_VERSION variable.")
-endif()
+# Qsym do not support newer LLVM versions
+set(LLVM_VERSION "22.1.8")
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake")
 set(QSYM_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/qsym/pintool")
@@ -53,8 +50,12 @@ find_package(LLVM ${LLVM_VERSION} REQUIRED CONFIG)
 add_definitions(${LLVM_DEFINITIONS})
 include_directories(SYSTEM ${LLVM_INCLUDE_DIRS})
 
+include(LLVM)
 include(Z3)
 add_subdirectory(third_party)
+
+add_compile_options(-fabi-version=2)
+add_compile_definitions(TARGET_IA32E TARGET_LINUX FUND_TC_HOSTCPU)
 
 set(QsymSrc
   ${QSYM_SOURCE_DIR}/codegen/expr.cpp
@@ -82,6 +83,7 @@ endif()
 target_include_directories(QsymStatic PUBLIC
   "${Z3_SOURCE_DIR}/src/api/c++"
   "${Z3_SOURCE_DIR}/src/api"
+  "${CMAKE_CURRENT_SOURCE_DIR}"
   "${QSYM_SOURCE_DIR}")
 
 # We need to get the LLVM support component for llvm::APInt.

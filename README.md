@@ -8,14 +8,17 @@ A Practical Concolic Execution Engine Tailored for Hybrid Fuzzing
 ## Environment
 
 - Tested on Ubuntu 14.04 64bit and 16.04 64bit
-- Tested on Ubuntu 26.04 64bit 
 
 ## Installation
 
+Qsym is very old tool, and mainly designed for older ubuntu version (14.0 and 16.0 )which include old LLVM comptaibilty packages (3.8 and 4.0)
 
 sudo apt install libzstd-dev 
 sudo apt install libcurl-dev 
 
+-  Configure Options
+
+- Z3_VERSION 
 ~~~~{.sh}
 # disable ptrace_scope for PIN
 $ echo 0|sudo tee /proc/sys/kernel/yama/ptrace_scope

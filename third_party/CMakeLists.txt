@@ -22,12 +22,14 @@
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-set(PIN_SOURCE_DIR "")
-set(PIN_INCLUDE_DIRS "")
+set(PIN_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/pin-2.14-gcc.4.4.7-linux")
 
 set(PIN_INCLUDE_DIRS
   "${PIN_SOURCE_DIR}/source/include/pin"
+  "${PIN_SOURCE_DIR}/source/include/pin/gen"
+  "${PIN_SOURCE_DIR}/extras/components/include"
   "${PIN_SOURCE_DIR}/extras/xed-ia32/include/xed"
+  "${PIN_SOURCE_DIR}/extras/xed-intel64/include"
   "${PIN_SOURCE_DIR}/extras/crt/include"
 )
 
