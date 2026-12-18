@@ -1,4 +1,4 @@
-#!/usr/bin/env python2
+#!/usr/bin/env python3
 import os
 import subprocess
 import multiprocessing as mp
@@ -31,7 +31,7 @@ class MyBuild(DistutilsBuild):
 
 data_files = []
 def get_pin():
-    for path, _, files in os.walk("third_party/pin-2.14-71313-gcc.4.4.7-linux"):
+    for path, _, files in os.walk("third_party/pin-2.14-gcc.4.4.7-linux"):
         paths = [os.path.join(path, f) for f in files]
         if paths:
             data_files.append((path, paths))

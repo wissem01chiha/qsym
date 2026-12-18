@@ -24,6 +24,11 @@
 
 cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
 
+
+if(NOT UNIX)
+  message(FATAL_ERROR "Qsym is Supported Only On Unix Platforms")
+endif()
+
 project(Qsym)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -62,8 +67,8 @@ set(QsymSrc
   ${QSYM_SOURCE_DIR}/afl_trace_map.cpp
   ${QSYM_SOURCE_DIR}/allocation.cpp
   ${QSYM_SOURCE_DIR}/call_stack_manager.cpp
-  ${QSYM_SOURCE_DIR}/third_party/llvm/range.cpp
-  ${QSYM_SOURCE_DIR}/third_party/xxhash/xxhash.cpp)
+  ${CMAKE_SOURCE_DIR}/third_party/llvm/range.cpp
+  ${CMAKE_SOURCE_DIR}/third_party/xxhash/xxhash.cpp)
 
 add_library(QsymStatic STATIC ${QsymSrc})
 set_property(TARGET QsymStatic PROPERTY POSITION_INDEPENDENT_CODE 1)
@@ -74,7 +79,6 @@ if(BUILD_SHARED_LIBS)
   add_dependencies(QsymShared z3)
 endif()
 
-message(STATUS "Z3_SOURCE_DIR : ${Z3_SOURCE_DIR} ")
 target_include_directories(QsymStatic PUBLIC
   "${Z3_SOURCE_DIR}/src/api/c++"
   "${Z3_SOURCE_DIR}/src/api"

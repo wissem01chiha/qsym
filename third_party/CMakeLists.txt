@@ -25,28 +25,11 @@
 set(PIN_SOURCE_DIR "")
 set(PIN_INCLUDE_DIRS "")
 
-if(WIN32)
-  set(PIN_SOURCE_DIR
-    "${CMAKE_CURRENT_SOURCE_DIR}/pin-3.31-msvc-windows")
-elseif(UNIX)
-  set(PIN_SOURCE_DIR
-    "${CMAKE_CURRENT_SOURCE_DIR}/pin-2.14-msvc-gcc.4.4.7-linux")
-endif()
-
-if(WIN32)
-  set(PIN_INCLUDE_DIRS
-    "${PIN_SOURCE_DIR}/source/include/pin"
-    "${PIN_SOURCE_DIR}/source/tools/Include"
-    "${PIN_SOURCE_DIR}/extras/xed-ia32/include/xed"
-    "${PIN_SOURCE_DIR}/extras/components/include"
-  )
-elseif(UNIX)
-  set(PIN_INCLUDE_DIRS
-    "${PIN_SOURCE_DIR}/source/include/pin"
-    "${PIN_SOURCE_DIR}/extras/xed-ia32/include/xed"
-    "${PIN_SOURCE_DIR}/extras/crt/include"
-  )
-endif()
+set(PIN_INCLUDE_DIRS
+  "${PIN_SOURCE_DIR}/source/include/pin"
+  "${PIN_SOURCE_DIR}/extras/xed-ia32/include/xed"
+  "${PIN_SOURCE_DIR}/extras/crt/include"
+)
 
 set(PIN_SOURCE_DIR "${PIN_SOURCE_DIR}" PARENT_SCOPE)
 set(PIN_INCLUDE_DIRS "${PIN_INCLUDE_DIRS}" PARENT_SCOPE)

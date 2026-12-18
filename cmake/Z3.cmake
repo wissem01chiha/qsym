@@ -10,6 +10,12 @@
 # python2 is out of support
 # This script conatin patches for very old z3 version for compatibilty with projects
 # using leagcy versions
+# note for old z3 version that require specila python packages this cretes a virtuel
+# envirment in the current invoktion script diretory ${CMAKE_SOURCE_DIR} and install
+# all required package in it for python3 it should have python3.14-venv installed on your system
+# on ubuntu this could be done via
+#  sudo apt install python3.14-venv
+# this step is not managed by the Z3.cmake script for now
 # https://github.com/Z3Prover/z3.git
 
 cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
@@ -49,7 +55,15 @@ if(Z3_VERSION VERSION_LESS "4.8.0")
   )
   if(PYTHON_VERSION_STR VERSION_GREATER_EQUAL "3.12")
     execute_process(
-      COMMAND ${Python3_EXECUTABLE} -m pip install --user setuptools
+      COMMAND virtualenv venv
+      OUTPUT_QUIET
+    )
+    execute_process(
+      COMMAND ${Python3_EXECUTABLE} -m venv "${CMAKE_SOURCE_DIR}/venv"
+      OUTPUT_QUIET
+    )
+    execute_process(
+      COMMAND "${CMAKE_SOURCE_DIR}/venv/bin/python3" -m pip install setuptools
       RESULT_VARIABLE SETUPTOOLS_RESULT
     )
     if(NOT SETUPTOOLS_RESULT EQUAL 0)
@@ -57,6 +71,9 @@ if(Z3_VERSION VERSION_LESS "4.8.0")
       "Failed to install setuptools for Python >= 3.12")
     endif()
   endif()
+
+  set(Z3_PATCH_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/patches/Z3-4-8-0.cmake")
+
   ExternalProject_Add(z3
     GIT_REPOSITORY https://github.com/Z3Prover/z3.git
     GIT_TAG z3-${Z3_VERSION}
@@ -71,6 +88,9 @@ if(Z3_VERSION VERSION_LESS "4.8.0")
     -DBUILD_JAVA_BINDINGS=OFF
     -DENABLE_TRACING_FOR_NON_DEBUG=FALSE
     -DCMAKE_INSTALL_PREFIX=${Z3_INSTALL_DIR}
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+    PATCH_COMMAND
+      ${CMAKE_COMMAND} "-DZ3_SOURCE_DIR=<SOURCE_DIR>" -P "${Z3_PATCH_SCRIPT}"
   )
   ExternalProject_Add_Step(
       z3
@@ -103,4 +123,13 @@ else()
     -DZ3_BUILD_DOTNET_BINDINGS=OFF
     -DCMAKE_INSTALL_PREFIX=${Z3_INSTALL_DIR}
   )
+endif()
+
+if(Z3_VERSION VERSION_LESS "4.8.0")
+  set(Z3_FOUND TRUE)
+  set(Z3_LIBRARIES "${Z3_INSTALL_DIR}/lib/libz3.lib")
+  set(Z3_INCLUDE_DIRS "${Z3_INSTALL_DIR}/include")
+  set(Z3_LIBRARY "${Z3_INSTALL_DIR}/lib/libz3.lib")
+elseif(Z3_VERSION VERSION_LESS "4.11.0")
+else()
 endif()
