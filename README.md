@@ -5,9 +5,15 @@ A Practical Concolic Execution Engine Tailored for Hybrid Fuzzing
 ![GitHub License](https://img.shields.io/github/license/wissem01chiha/qsym)
 [![pre-commit.ci status](https://results.pre-commit.ci/badge/github/wissem01chiha/qsym/master.svg)](https://results.pre-commit.ci/latest/github/wissem01chiha/qsym/master)
 
+
+Qsym is an old sofwtare and may need older toolchians Ubuntu 14.04 64bit and 16.04 which includes older LLVM and Z3 versions
+
 ## Environment
 
 - Tested on Ubuntu 14.04 64bit and 16.04 64bit
+- LLVM 3.8 and LLVM 3.4 
+
+More Info : https://ubuntu.com/developers/docs/reference/availability/llvm/
 
 ## Installation
 

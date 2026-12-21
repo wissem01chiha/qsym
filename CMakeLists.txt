@@ -41,14 +41,9 @@ option(QSYM_TESTS_TARGETS "Enable building Qsym custom cmake test targts" OFF)
 set(Z3_VERSION "4.5.0" CACHE STRING "Z3 version")
 
 # Qsym do not support newer LLVM versions
-set(LLVM_VERSION "22.1.8")
+set(LLVM_VERSION "3.4")
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake")
-set(QSYM_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/qsym/pintool")
-
-find_package(LLVM ${LLVM_VERSION} REQUIRED CONFIG)
-add_definitions(${LLVM_DEFINITIONS})
-include_directories(SYSTEM ${LLVM_INCLUDE_DIRS})
 
 include(LLVM)
 include(Z3)
@@ -56,6 +51,8 @@ add_subdirectory(third_party)
 
 add_compile_options(-fabi-version=2)
 add_compile_definitions(TARGET_IA32E TARGET_LINUX FUND_TC_HOSTCPU)
+
+set(QSYM_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/qsym/pintool")
 
 set(QsymSrc
   ${QSYM_SOURCE_DIR}/codegen/expr.cpp

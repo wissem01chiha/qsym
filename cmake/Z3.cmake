@@ -1,3 +1,20 @@
+# Copyright 2026, Wissem Chiha.
+#
+# SPDX-License-Identifier: MIT
+#
+# Distributed under the MIT Software License.
+# (See accompanying file LICENSE.txt or copy at
+# https://opensource.org/license/MIT)
+#
+# Original Author:
+# 2026 Wissem Chiha <chihawissem08@gmail.com>
+
+#.rst:
+#
+# Z3.cmake
+# ---------------
+#
+#
 # - Build Z3 Prover .
 #  This Script add and build Z3 Throem Prover as a cmake ExternalProject
 #  Writitin for qsym project https://github.com/wissem01chiha/qsym
@@ -17,24 +34,22 @@
 #  sudo apt install python3.14-venv
 # this step is not managed by the Z3.cmake script for now
 # https://github.com/Z3Prover/z3.git
+# Supported Z3 versions
+
 
 cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
 
+if(NOT DEFINED Z3_VERSION)
+  message(FATAL_ERROR "Z3 version must be specified with the Z3_VERSION variable.")
+endif()
+
 find_package(Z3 ${Z3_VERSION} CONFIG QUIET)
-if(NOT Z3_FOUND)
-  if (NOT Z3_TRUST_SYSTEM_VERSION)
-    message(FATAL_ERROR "Couldn't locate Z3. If you want to trust that a
-    suitable version is available nonetheless, \
-    configure CMake with -DZ3_TRUST_SYSTEM_VERSION=ON")
-  endif()
+if(Z3_FOUND)
+  message(STATUS "Found Z3 : ${Z3_SOURCE_DIR}")
+  return()
 endif()
 
 include(ExternalProject)
-
-if(NOT DEFINED Z3_VERSION)
-  message(FATAL_ERROR
-  "Z3 version must be specified with the Z3_VERSION variable.")
-endif()
 
 if(NOT DEFINED Z3_INSTALL_DIR)
   set(Z3_INSTALL_DIR "${CMAKE_CURRENT_BINARY_DIR}/third_party/z3")
@@ -67,12 +82,18 @@ if(Z3_VERSION VERSION_LESS "4.8.0")
       RESULT_VARIABLE SETUPTOOLS_RESULT
     )
     if(NOT SETUPTOOLS_RESULT EQUAL 0)
-      message(FATAL_ERROR
-      "Failed to install setuptools for Python >= 3.12")
+      message(FATAL_ERROR "Failed to install setuptools for Python >= 3.12")
     endif()
   endif()
 
-  set(Z3_PATCH_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/patches/Z3-4-8-0.cmake")
+  set(Z3_PATCH_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/patches/Z3.cmake")
+
+  # check if the patches script for z3 exist or not, Z3 patches
+  # should be all distributed along this script inside the patches/
+  # subdirectory wrt to this file location
+  if(NOT EXISTS "${Z3_PATCH_SCRIPT}")
+    message(FATAL_ERROR "Missing ${Z3_PATCH_SCRIPT} script file.")
+  endif()
 
   ExternalProject_Add(z3
     GIT_REPOSITORY https://github.com/Z3Prover/z3.git
@@ -132,4 +153,5 @@ if(Z3_VERSION VERSION_LESS "4.8.0")
   set(Z3_LIBRARY "${Z3_INSTALL_DIR}/lib/libz3.lib")
 elseif(Z3_VERSION VERSION_LESS "4.11.0")
 else()
+  find_package(Z3 CONFIG REQUIRED)
 endif()
