@@ -30,66 +30,64 @@ bool isAllOnes(ExprRef e) {
 
 } // namespace
 
-bool canEvaluateTruncated(ExprRef e, UINT bits, UINT depth=0) {
+bool canEvaluateTruncated(ExprRef e, UINT bits, UINT depth = 0) {
   if (depth > 1)
     return false;
 
   switch (e->kind()) {
-    default:
+  default:
+    return false;
+  case Mul:
+    return canEvaluateTruncated(e->getChild(0), depth + 1) &&
+           canEvaluateTruncated(e->getChild(1), depth + 1);
+  case UDiv:
+  case URem: {
+    UINT high_bits = e->bits() - bits;
+    if (e->getChild(0)->countLeadingZeros() >= high_bits &&
+        e->getChild(1)->countLeadingZeros() >= high_bits) {
+      return canEvaluateTruncated(e->getChild(0), depth + 1) &&
+             canEvaluateTruncated(e->getChild(1), depth + 1);
+    } else
       return false;
-    case Mul:
-      return canEvaluateTruncated(e->getChild(0), depth + 1)
-        && canEvaluateTruncated(e->getChild(1), depth + 1);
-    case UDiv:
-    case URem: {
-      UINT high_bits = e->bits() - bits;
-      if (e->getChild(0)->countLeadingZeros() >= high_bits
-          && e->getChild(1)->countLeadingZeros() >= high_bits) {
-        return canEvaluateTruncated(e->getChild(0), depth + 1)
-          && canEvaluateTruncated(e->getChild(1), depth + 1);
-      }
-      else
-        return false;
-    }
-    case ZExt:
-    case SExt:
-    case Constant:
-    case Concat:
-      return true;
+  }
+  case ZExt:
+  case SExt:
+  case Constant:
+  case Concat:
+    return true;
   }
 }
 
-ExprRef evaluateInDifferentType(ExprBuilder* builder, ExprRef op, UINT32 index, UINT32 bits) {
+ExprRef evaluateInDifferentType(ExprBuilder *builder, ExprRef op, UINT32 index,
+                                UINT32 bits) {
   // TODO: recursive evaluation
   switch (op->kind()) {
-    default:
-      return NULL;
-    case Mul:
-    case UDiv:
-    case URem: {
-      ExprRef e1 = builder->createExtract(op->getChild(0), index, bits);
-      ExprRef e2 = builder->createExtract(op->getChild(1), index, bits);
+  default:
+    return NULL;
+  case Mul:
+  case UDiv:
+  case URem: {
+    ExprRef e1 = builder->createExtract(op->getChild(0), index, bits);
+    ExprRef e2 = builder->createExtract(op->getChild(1), index, bits);
 
-      return builder->createBinaryExpr(op->kind(),
-          builder->createExtract(op->getChild(0), index, bits),
-          builder->createExtract(op->getChild(1), index, bits));
-    }
+    return builder->createBinaryExpr(
+        op->kind(), builder->createExtract(op->getChild(0), index, bits),
+        builder->createExtract(op->getChild(1), index, bits));
+  }
   }
 }
 
 ExprBuilder::ExprBuilder() : next_(NULL) {}
 
-void ExprBuilder::setNext(ExprBuilder* next) {
-  next_ = next;
-}
+void ExprBuilder::setNext(ExprBuilder *next) { next_ = next; }
 
-ExprBuilder* SymbolicExprBuilder::create() {
-  ExprBuilder* base = new BaseExprBuilder();
-  ExprBuilder* commu = new CommutativeExprBuilder();
-  ExprBuilder* common = new CommonSimplifyExprBuilder();
-  ExprBuilder* const_folding = new ConstantFoldingExprBuilder();
-  ExprBuilder* symbolic = new SymbolicExprBuilder();
-  ExprBuilder* cache = new CacheExprBuilder();
+ExprBuilder *SymbolicExprBuilder::create() {
+  ExprBuilder *base = new BaseExprBuilder();
+  ExprBuilder *commu = new CommutativeExprBuilder();
+  ExprBuilder *common = new CommonSimplifyExprBuilder();
+  ExprBuilder *const_folding = new ConstantFoldingExprBuilder();
+  ExprBuilder *symbolic = new SymbolicExprBuilder();
+  ExprBuilder *cache = new CacheExprBuilder();
 
   // commu -> symbolic -> common -> constant folding -> base
   commu->setNext(symbolic);
@@ -100,31 +98,25 @@ ExprBuilder* SymbolicExprBuilder::create() {
   return commu;
 }
 
-ExprBuilder* ConstantFoldingExprBuilder::create() {
+ExprBuilder *ConstantFoldingExprBuilder::create() {
   // constant folding -> base
-  ExprBuilder* const_folding = new ConstantFoldingExprBuilder();
-  ExprBuilder* base = new BaseExprBuilder();
+  ExprBuilder *const_folding = new ConstantFoldingExprBuilder();
+  ExprBuilder *base = new BaseExprBuilder();
 
   // commu -> symbolic -> common -> constant folding -> base
   const_folding->setNext(base);
   return const_folding;
 }
 
-ExprRef ExprBuilder::createTrue() {
-  return createBool(true);
-}
+ExprRef ExprBuilder::createTrue() { return createBool(true); }
 
-ExprRef ExprBuilder::createFalse() {
-  return createBool(false);
-}
+ExprRef ExprBuilder::createFalse() { return createBool(false); }
 
 ExprRef ExprBuilder::createMsb(ExprRef e) {
   return createExtract(e, e->bits() - 1, 1);
 }
 
-ExprRef ExprBuilder::createLsb(ExprRef e) {
-  return createExtract(e, 0, 1);
-}
+ExprRef ExprBuilder::createLsb(ExprRef e) { return createExtract(e, 0, 1); }
 
 ExprRef ExprBuilder::bitToBool(ExprRef e) {
   QSYM_ASSERT(e->bits() == 1);
@@ -181,8 +173,7 @@ ExprRef BaseExprBuilder::createRead(ADDRINT off) {
   return cache[off];
 }
 
-ExprRef BaseExprBuilder::createExtract(ExprRef e, UINT32 index, UINT32 bits)
-{
+ExprRef BaseExprBuilder::createExtract(ExprRef e, UINT32 index, UINT32 bits) {
   if (bits == e->bits())
     return e;
   ExprRef ref = std::make_shared<ExtractExpr>(e, index, bits);
@@ -190,8 +181,7 @@ ExprRef BaseExprBuilder::createExtract(ExprRef e, UINT32 index, UINT32 bits)
   return ref;
 }
 
-ExprRef
-CacheExprBuilder::findOrInsert(ExprRef new_expr) {
+ExprRef CacheExprBuilder::findOrInsert(ExprRef new_expr) {
   if (ExprRef cached = findInCache(new_expr))
     return cached;
   QSYM_ASSERT(new_expr != NULL);
@@ -199,24 +189,18 @@ CacheExprBuilder::findOrInsert(ExprRef new_expr) {
   return new_expr;
 }
 
-void CacheExprBuilder::insertToCache(ExprRef e) {
-  cache_.insert(e);
-}
+void CacheExprBuilder::insertToCache(ExprRef e) { cache_.insert(e); }
 
-ExprRef CacheExprBuilder::findInCache(ExprRef e) {
-  return cache_.find(e);
-}
+ExprRef CacheExprBuilder::findInCache(ExprRef e) { return cache_.find(e); }
 
-ExprRef CommutativeExprBuilder::createSub(ExprRef l, ExprRef r)
-{
+ExprRef CommutativeExprBuilder::createSub(ExprRef l, ExprRef r) {
   NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
   ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
   if (nce_l != NULL && ce_r != NULL) {
     // X - C_0 = -C_0 + X
     return createAdd(createNeg(ce_r), nce_l);
-  }
-  else
+  } else
     return ExprBuilder::createSub(l, r);
 }
 
@@ -224,9 +208,10 @@ ExprRef CommonSimplifyExprBuilder::createConcat(ExprRef l, ExprRef r) {
   // C(E(e, x, y), E(e, y, z)) => E(e, x, z)
   if (auto ee_l = castAs<ExtractExpr>(l)) {
     if (auto ee_r = castAs<ExtractExpr>(r)) {
-      if (ee_l->expr() == ee_r->expr()
-          && ee_r->index() + ee_r->bits() == ee_l->index()) {
-        return createExtract(ee_l->expr(), ee_r->index(), ee_r->bits() + ee_l->bits());
+      if (ee_l->expr() == ee_r->expr() &&
+          ee_r->index() + ee_r->bits() == ee_l->index()) {
+        return createExtract(ee_l->expr(), ee_r->index(),
+                             ee_r->bits() + ee_l->bits());
       }
     }
   }
@@ -234,8 +219,7 @@ ExprRef CommonSimplifyExprBuilder::createConcat(ExprRef l, ExprRef r) {
   // C(E(Ext(e), e->bits(), bits), e) == E(Ext(e), 0, e->bits() + bits)
   if (auto ee_l = castAs<ExtractExpr>(l)) {
     if (auto ext = castAs<ExtExpr>(ee_l->expr())) {
-      if (ee_l->index() == r->bits()
-          && equalShallowly(*ext->expr(), *r)) {
+      if (ee_l->index() == r->bits() && equalShallowly(*ext->expr(), *r)) {
         // Here we used equalShallowly
         // because same ExtractExpr can have different addresses,
         // but using deep comparison is expensive
@@ -247,8 +231,8 @@ ExprRef CommonSimplifyExprBuilder::createConcat(ExprRef l, ExprRef r) {
   return ExprBuilder::createConcat(l, r);
 }
 
-ExprRef CommonSimplifyExprBuilder::createExtract(
-    ExprRef e, UINT32 index, UINT32 bits) {
+ExprRef CommonSimplifyExprBuilder::createExtract(ExprRef e, UINT32 index,
+                                                 UINT32 bits) {
   if (auto ce = castAs<ConcatExpr>(e)) {
     // skips right part
     if (index >= ce->getRight()->bits())
@@ -261,21 +245,19 @@ ExprRef CommonSimplifyExprBuilder::createExtract(
     // E(C(C_0,y)) ==> C(E(C_0), E(y))
     if (ce->getLeft()->isConstant()) {
       return createConcat(
-          createExtract(ce->getLeft(), 0, bits - ce->getRight()->bits() + index),
+          createExtract(ce->getLeft(), 0,
+                        bits - ce->getRight()->bits() + index),
           createExtract(ce->getRight(), index, ce->getRight()->bits() - index));
     }
-  }
-  else if (auto ee = castAs<ExtExpr>(e)) {
+  } else if (auto ee = castAs<ExtExpr>(e)) {
     // E(Ext(x), i, b) && len(x) >= i + b == E(x, i, b)
     if (ee->expr()->bits() >= index + bits)
       return createExtract(ee->expr(), index, bits);
 
     // E(ZExt(x), i, b) && len(x) < i == 0
-    if (ee->kind() == ZExt
-        && index >= ee->expr()->bits())
+    if (ee->kind() == ZExt && index >= ee->expr()->bits())
       return createConstant(0, bits);
-  }
-  else if (auto ee = castAs<ExtractExpr>(e)) {
+  } else if (auto ee = castAs<ExtractExpr>(e)) {
     // E(E(x, i1, b1), i2, b2) == E(x, i1 + i2, b2)
     return createExtract(ee->expr(), ee->index() + index, bits);
   }
@@ -285,8 +267,7 @@ ExprRef CommonSimplifyExprBuilder::createExtract(
   return ExprBuilder::createExtract(e, index, bits);
 }
 
-ExprRef CommonSimplifyExprBuilder::createZExt(
-    ExprRef e, UINT32 bits) {
+ExprRef CommonSimplifyExprBuilder::createZExt(ExprRef e, UINT32 bits) {
   // allow shrinking
   if (e->bits() > bits)
     return createExtract(e, 0, bits);
@@ -295,8 +276,7 @@ ExprRef CommonSimplifyExprBuilder::createZExt(
   return ExprBuilder::createZExt(e, bits);
 }
 
-ExprRef CommonSimplifyExprBuilder::createAdd(ExprRef l, ExprRef r)
-{
+ExprRef CommonSimplifyExprBuilder::createAdd(ExprRef l, ExprRef r) {
   if (isZero(l))
     return r;
 
@@ -330,8 +310,7 @@ ExprRef CommonSimplifyExprBuilder::simplifyAnd(ExprRef l, ExprRef r) {
   return NULL;
 }
 
-ExprRef CommonSimplifyExprBuilder::createAnd(ExprRef l, ExprRef r)
-{
+ExprRef CommonSimplifyExprBuilder::createAnd(ExprRef l, ExprRef r) {
   if (ExprRef simplified = simplifyAnd(l, r))
     return simplified;
 
@@ -344,10 +323,7 @@ ExprRef CommonSimplifyExprBuilder::createAnd(ExprRef l, ExprRef r)
 
       if (ExprRef and_left = simplifyAnd(l_left, r_left)) {
         return createConcat(
-            and_left,
-            createAnd(
-              createExtract(l, 0,  r_right->bits()),
-              r_right));
+            and_left, createAnd(createExtract(l, 0, r_right->bits()), r_right));
       }
     }
   }
@@ -379,10 +355,7 @@ ExprRef CommonSimplifyExprBuilder::createOr(ExprRef l, ExprRef r) {
 
       if (ExprRef and_left = simplifyOr(l_left, r_left)) {
         return createConcat(
-            and_left,
-            createOr(
-              createExtract(l, 0,  r_right->bits()),
-              r_right));
+            and_left, createOr(createExtract(l, 0, r_right->bits()), r_right));
       }
     }
   }
@@ -410,10 +383,7 @@ ExprRef CommonSimplifyExprBuilder::createXor(ExprRef l, ExprRef r) {
 
       if (ExprRef and_left = simplifyXor(l_left, r_left)) {
         return createConcat(
-            and_left,
-            createXor(
-              createExtract(l, 0,  r_right->bits()),
-              r_right));
+            and_left, createXor(createExtract(l, 0, r_right->bits()), r_right));
       }
     }
   }
@@ -559,13 +529,13 @@ ExprRef ConstantFoldingExprBuilder::createConcat(ExprRef l, ExprRef r) {
     llvm::APInt rval = ce_r->value().zext(bits);
     llvm::APInt res = (lval << ce_r->bits()) | rval;
     return createConstant(res, bits);
-  }
-  else
+  } else
     return ExprBuilder::createConcat(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createIte(ExprRef expr_cond,
-    ExprRef expr_true, ExprRef expr_false) {
+                                              ExprRef expr_true,
+                                              ExprRef expr_false) {
   if (auto be = castAs<BoolExpr>(expr_cond)) {
     if (be->value())
       return expr_true;
@@ -576,30 +546,27 @@ ExprRef ConstantFoldingExprBuilder::createIte(ExprRef expr_cond,
   return ExprBuilder::createIte(expr_cond, expr_true, expr_false);
 }
 
-ExprRef ConstantFoldingExprBuilder::createExtract(
-    ExprRef e, UINT32 index, UINT32 bits) {
+ExprRef ConstantFoldingExprBuilder::createExtract(ExprRef e, UINT32 index,
+                                                  UINT32 bits) {
   if (ConstantExprRef ce = castAs<ConstantExpr>(e)) {
     llvm::APInt v = ce->value().lshr(index);
     v = v.zextOrTrunc(bits);
     return createConstant(v, bits);
-  }
-  else
+  } else
     return ExprBuilder::createExtract(e, index, bits);
 }
 
 ExprRef ConstantFoldingExprBuilder::createZExt(ExprRef e, UINT32 bits) {
   if (ConstantExprRef ce = castAs<ConstantExpr>(e)) {
     return createConstant(ce->value().zext(bits), bits);
-  }
-  else
+  } else
     return ExprBuilder::createZExt(e, bits);
 }
 
 ExprRef ConstantFoldingExprBuilder::createSExt(ExprRef e, UINT32 bits) {
   if (ConstantExprRef ce = castAs<ConstantExpr>(e)) {
     return createConstant(ce->value().sext(bits), bits);
-  }
-  else
+  } else
     return ExprBuilder::createSExt(e, bits);
 }
 
@@ -635,20 +602,18 @@ ExprRef SymbolicExprBuilder::createConcat(ExprRef l, ExprRef r) {
 
   // C(C(x ,y), z) => C(x, C(y, z))
   if (auto ce = castAs<ConcatExpr>(l)) {
-    return createConcat(l->getLeft(),
-        createConcat(l->getRight(), r));
+    return createConcat(l->getLeft(), createConcat(l->getRight(), r));
   }
 
   return ExprBuilder::createConcat(l, r);
 }
 
-ExprRef SymbolicExprBuilder::createExtract(ExprRef op, UINT32 index, UINT32 bits) {
+ExprRef SymbolicExprBuilder::createExtract(ExprRef op, UINT32 index,
+                                           UINT32 bits) {
   // Only byte-wise simplification
-  if (index == 0
-      && bits % 8 == 0
-      && canEvaluateTruncated(op, bits)) {
-      if (ExprRef e = evaluateInDifferentType(this, op, index, bits))
-        return e;
+  if (index == 0 && bits % 8 == 0 && canEvaluateTruncated(op, bits)) {
+    if (ExprRef e = evaluateInDifferentType(this, op, index, bits))
+      return e;
   }
   return ExprBuilder::createExtract(op, index, bits);
 }
@@ -692,40 +657,41 @@ ExprRef SymbolicExprBuilder::createAdd(ExprRef l, ExprRef r) {
       QSYM_ASSERT(nce_l != NULL);
       return createAdd(nce_l, nce_r);
     }
-  }
-  else
+  } else
     return ExprBuilder::createAdd(l, r);
 }
 
-ExprRef SymbolicExprBuilder::createAdd(ConstantExprRef l, NonConstantExprRef r) {
+ExprRef SymbolicExprBuilder::createAdd(ConstantExprRef l,
+                                       NonConstantExprRef r) {
   switch (r->kind()) {
-    case Add: {
-      // C_0 + (C_1 + X) ==> (C_0 + C_1) + X
-      if (ConstantExprRef CE = castAs<ConstantExpr>(r->getFirstChild()))
-        return createAdd(createAdd(l, CE), r->getSecondChild());
-      // C_0 + (X + C_1) ==> (C_0 + C_1) + X
-      if (ConstantExprRef CE = castAs<ConstantExpr>(r->getSecondChild()))
-        return createAdd(createAdd(l, CE), r->getFirstChild());
-      break;
-    }
+  case Add: {
+    // C_0 + (C_1 + X) ==> (C_0 + C_1) + X
+    if (ConstantExprRef CE = castAs<ConstantExpr>(r->getFirstChild()))
+      return createAdd(createAdd(l, CE), r->getSecondChild());
+    // C_0 + (X + C_1) ==> (C_0 + C_1) + X
+    if (ConstantExprRef CE = castAs<ConstantExpr>(r->getSecondChild()))
+      return createAdd(createAdd(l, CE), r->getFirstChild());
+    break;
+  }
 
-    case Sub: {
-      // C_0 + (C_1 - X) ==> (C_0 + C1) - X
-      if (ConstantExprRef CE = castAs<ConstantExpr>(r->getFirstChild()))
-        return createSub(createAdd(l, CE), r->getSecondChild());
-      // C_0 + (X - C_1) ==> (C_0 - C1) + X
-      if (ConstantExprRef CE = castAs<ConstantExpr>(r->getSecondChild()))
-        return createAdd(createSub(l, CE), r->getFirstChild());
-      break;
-    }
-    default:
-      break;
+  case Sub: {
+    // C_0 + (C_1 - X) ==> (C_0 + C1) - X
+    if (ConstantExprRef CE = castAs<ConstantExpr>(r->getFirstChild()))
+      return createSub(createAdd(l, CE), r->getSecondChild());
+    // C_0 + (X - C_1) ==> (C_0 - C1) + X
+    if (ConstantExprRef CE = castAs<ConstantExpr>(r->getSecondChild()))
+      return createAdd(createSub(l, CE), r->getFirstChild());
+    break;
+  }
+  default:
+    break;
   }
 
   return ExprBuilder::createAdd(l, r);
 }
 
-ExprRef SymbolicExprBuilder::createAdd(NonConstantExprRef l, NonConstantExprRef r) {
+ExprRef SymbolicExprBuilder::createAdd(NonConstantExprRef l,
+                                       NonConstantExprRef r) {
   if (l == r) {
     // l + l ==> 2 * l
     ExprRef two = createConstant(2, l->bits());
@@ -733,37 +699,38 @@ ExprRef SymbolicExprBuilder::createAdd(NonConstantExprRef l, NonConstantExprRef 
   }
 
   switch (l->kind()) {
-    default: break;
-    case Add:
-    case Sub: {
-      // (X + Y) + Z ==> Z + (X + Y)
-      // Or (X - Y) + Z ==> Z + (X - Y)
-      std::swap(l, r);
-    }
+  default:
+    break;
+  case Add:
+  case Sub: {
+    // (X + Y) + Z ==> Z + (X + Y)
+    // Or (X - Y) + Z ==> Z + (X - Y)
+    std::swap(l, r);
+  }
   }
 
   switch (r->kind()) {
-    case Add: {
-      // X + (C_0 + Y) ==> C_0 + (X + Y)
-      if (ConstantExprRef CE = castAs<ConstantExpr>(r->getFirstChild()))
-        return createAdd(CE, createAdd(l, r->getSecondChild()));
-      // X + (Y + C_0) ==> C_0 + (X + Y)
-      if (ConstantExprRef CE = castAs<ConstantExpr>(r->getSecondChild()))
-        return createAdd(CE, createAdd(l, r->getFirstChild()));
-      break;
-    }
+  case Add: {
+    // X + (C_0 + Y) ==> C_0 + (X + Y)
+    if (ConstantExprRef CE = castAs<ConstantExpr>(r->getFirstChild()))
+      return createAdd(CE, createAdd(l, r->getSecondChild()));
+    // X + (Y + C_0) ==> C_0 + (X + Y)
+    if (ConstantExprRef CE = castAs<ConstantExpr>(r->getSecondChild()))
+      return createAdd(CE, createAdd(l, r->getFirstChild()));
+    break;
+  }
 
-    case Sub: {
-      // X + (C_0 - Y) ==> C_0 + (X - Y)
-      if (ConstantExprRef CE = castAs<ConstantExpr>(r->getFirstChild()))
-        return createAdd(CE, createSub(l, r->getSecondChild()));
-      // X + (Y - C_0) ==> -C_0 + (X + Y)
-      if (ConstantExprRef CE = castAs<ConstantExpr>(r->getSecondChild()))
-        return createAdd(createNeg(CE), createAdd(l, r->getFirstChild()));
-      break;
-    }
-    default:
-      break;
+  case Sub: {
+    // X + (C_0 - Y) ==> C_0 + (X - Y)
+    if (ConstantExprRef CE = castAs<ConstantExpr>(r->getFirstChild()))
+      return createAdd(CE, createSub(l, r->getSecondChild()));
+    // X + (Y - C_0) ==> -C_0 + (X + Y)
+    if (ConstantExprRef CE = castAs<ConstantExpr>(r->getSecondChild()))
+      return createAdd(createNeg(CE), createAdd(l, r->getFirstChild()));
+    break;
+  }
+  default:
+    break;
   }
 
   return ExprBuilder::createAdd(l, r);
@@ -778,87 +745,85 @@ ExprRef SymbolicExprBuilder::createSub(ExprRef l, ExprRef r) {
       QSYM_ASSERT(nce_l != NULL);
       return createSub(nce_l, nce_r);
     }
-  }
-  else
+  } else
     return ExprBuilder::createSub(l, r);
 }
 
-ExprRef SymbolicExprBuilder::createSub(ConstantExprRef l, NonConstantExprRef r) {
+ExprRef SymbolicExprBuilder::createSub(ConstantExprRef l,
+                                       NonConstantExprRef r) {
   switch (r->kind()) {
-    case Add: {
-      // C_0 - (C_1 + X) ==> (C_0 - C1) - X
-      if (ConstantExprRef CE = castAs<ConstantExpr>(r->getFirstChild()))
-        return createSub(createSub(l, CE), r->getSecondChild());
-      // C_0 - (X + C_1) ==> (C_0 - C1) - X
-      if (ConstantExprRef CE = castAs<ConstantExpr>(r->getSecondChild()))
-        return createSub(createSub(l, CE), r->getFirstChild());
-      break;
-    }
+  case Add: {
+    // C_0 - (C_1 + X) ==> (C_0 - C1) - X
+    if (ConstantExprRef CE = castAs<ConstantExpr>(r->getFirstChild()))
+      return createSub(createSub(l, CE), r->getSecondChild());
+    // C_0 - (X + C_1) ==> (C_0 - C1) - X
+    if (ConstantExprRef CE = castAs<ConstantExpr>(r->getSecondChild()))
+      return createSub(createSub(l, CE), r->getFirstChild());
+    break;
+  }
 
-    case Sub: {
-      // C_0 - (C_1 - X) ==> (C_0 - C1) + X
-      if (ConstantExprRef CE = castAs<ConstantExpr>(r->getFirstChild())) {
-        return createAdd(createSub(l, CE), r->getSecondChild());
-      }
-      // C_0 - (X - C_1) ==> (C_0 + C1) - X
-      if (ConstantExprRef CE = castAs<ConstantExpr>(r->getSecondChild())) {
-        return createSub(createAdd(l, CE), r->getFirstChild());
-      }
-      break;
+  case Sub: {
+    // C_0 - (C_1 - X) ==> (C_0 - C1) + X
+    if (ConstantExprRef CE = castAs<ConstantExpr>(r->getFirstChild())) {
+      return createAdd(createSub(l, CE), r->getSecondChild());
     }
-    default:
-      break;
+    // C_0 - (X - C_1) ==> (C_0 + C1) - X
+    if (ConstantExprRef CE = castAs<ConstantExpr>(r->getSecondChild())) {
+      return createSub(createAdd(l, CE), r->getFirstChild());
+    }
+    break;
+  }
+  default:
+    break;
   }
 
   return ExprBuilder::createSub(l, r);
 }
 
-ExprRef SymbolicExprBuilder::createSub(
-    NonConstantExprRef l,
-    NonConstantExprRef r) {
+ExprRef SymbolicExprBuilder::createSub(NonConstantExprRef l,
+                                       NonConstantExprRef r) {
   // X - X ==> 0
   if (l == r)
     return createConstant(0, l->bits());
 
   switch (l->kind()) {
-    default: break;
-    case Add:
-      if (l->getChild(0)->isConstant()) {
-        // (C + Y) - Z ==> C + (Y - Z)
-        return createAdd(l->getChild(0),
-            createSub(l->getChild(1), r));
-      }
-    case Sub: {
-      if (l->getChild(0)->isConstant()) {
-        // (C - Y) - Z ==> C - (Y + Z)
-        return createSub(l->getChild(0),
-            createAdd(l->getChild(1), r));
-      }
+  default:
+    break;
+  case Add:
+    if (l->getChild(0)->isConstant()) {
+      // (C + Y) - Z ==> C + (Y - Z)
+      return createAdd(l->getChild(0), createSub(l->getChild(1), r));
     }
+  case Sub: {
+    if (l->getChild(0)->isConstant()) {
+      // (C - Y) - Z ==> C - (Y + Z)
+      return createSub(l->getChild(0), createAdd(l->getChild(1), r));
+    }
+  }
   }
 
   switch (r->kind()) {
-    case Add: {
-      // X - (C_0 + Y) ==> -C_0 + (X - Y)
-      if (ConstantExprRef CE = castAs<ConstantExpr>(r->getFirstChild()))
-        return createAdd(createNeg(CE), createSub(l, r->getSecondChild()));
-      // X - (Y + C_0) ==> -C_0 + (X - Y)
-      if (ConstantExprRef CE = castAs<ConstantExpr>(r->getSecondChild()))
-        return createAdd(createNeg(CE), createSub(l, r->getFirstChild()));
-      break;
-    }
+  case Add: {
+    // X - (C_0 + Y) ==> -C_0 + (X - Y)
+    if (ConstantExprRef CE = castAs<ConstantExpr>(r->getFirstChild()))
+      return createAdd(createNeg(CE), createSub(l, r->getSecondChild()));
+    // X - (Y + C_0) ==> -C_0 + (X - Y)
+    if (ConstantExprRef CE = castAs<ConstantExpr>(r->getSecondChild()))
+      return createAdd(createNeg(CE), createSub(l, r->getFirstChild()));
+    break;
+  }
 
-    case Sub: {
-      // X - (C_0 - Y) ==> -C_0 + (X + Y)
-      if (ConstantExprRef CE = castAs<ConstantExpr>(r->getFirstChild()))
-        return createAdd(createNeg(CE), createAdd(l, r->getSecondChild()));
-      // X - (Y - C_0) ==> C_0 + (X - Y)
-      if (ConstantExprRef CE = castAs<ConstantExpr>(r->getSecondChild()))
-        return createAdd(CE, createSub(l, r->getFirstChild()));
-      break;
-    }
-    default:
-      break;
+  case Sub: {
+    // X - (C_0 - Y) ==> -C_0 + (X + Y)
+    if (ConstantExprRef CE = castAs<ConstantExpr>(r->getFirstChild()))
+      return createAdd(createNeg(CE), createAdd(l, r->getSecondChild()));
+    // X - (Y - C_0) ==> C_0 + (X - Y)
+    if (ConstantExprRef CE = castAs<ConstantExpr>(r->getSecondChild()))
+      return createAdd(CE, createSub(l, r->getFirstChild()));
+    break;
+  }
+  default:
+    break;
   }
   return ExprBuilder::createSub(l, r);
 }
@@ -872,7 +837,8 @@ ExprRef SymbolicExprBuilder::createMul(ExprRef l, ExprRef r) {
   return ExprBuilder::createMul(l, r);
 }
 
-ExprRef SymbolicExprBuilder::createMul(ConstantExprRef l, NonConstantExprRef r) {
+ExprRef SymbolicExprBuilder::createMul(ConstantExprRef l,
+                                       NonConstantExprRef r) {
   // C_0 * (C_1 * x) ==> (C_0 * C_1) * x
   if (auto me = castAs<MulExpr>(r)) {
     if (ConstantExprRef ce = castAs<ConstantExpr>(r->getLeft())) {
@@ -899,7 +865,8 @@ ExprRef SymbolicExprBuilder::createSDiv(ExprRef l, ExprRef r) {
   return ExprBuilder::createSDiv(l, r);
 }
 
-ExprRef SymbolicExprBuilder::createSDiv(NonConstantExprRef l, ConstantExprRef r) {
+ExprRef SymbolicExprBuilder::createSDiv(NonConstantExprRef l,
+                                        ConstantExprRef r) {
   // x /s -1 = -x
   if (r->isAllOnes())
     return createNeg(l);
@@ -909,10 +876,8 @@ ExprRef SymbolicExprBuilder::createSDiv(NonConstantExprRef l, ConstantExprRef r)
   if (auto sext_l = castAs<SExtExpr>(l)) {
     ExprRef x = sext_l->expr();
     if (x->bits() >= r->getActiveBits()) {
-      return createSExt(
-              createSDiv(x,
-                createExtract(r, 0, x->bits())),
-              l->bits());
+      return createSExt(createSDiv(x, createExtract(r, 0, x->bits())),
+                        l->bits());
     }
   }
 
@@ -935,7 +900,8 @@ ExprRef SymbolicExprBuilder::createUDiv(ExprRef l, ExprRef r) {
   return ExprBuilder::createUDiv(l, r);
 }
 
-ExprRef SymbolicExprBuilder::createUDiv(NonConstantExprRef l, ConstantExprRef r) {
+ExprRef SymbolicExprBuilder::createUDiv(NonConstantExprRef l,
+                                        ConstantExprRef r) {
   // C(0, x) / y && y->getActiveBits() <= x->bits()
   // == C(0, x/E(y, 0, x->bits()))
   if (auto ce = castAs<ConcatExpr>(l)) {
@@ -944,10 +910,7 @@ ExprRef SymbolicExprBuilder::createUDiv(NonConstantExprRef l, ConstantExprRef r)
     if (ce_l->isZero()) {
       if (r->getActiveBits() <= ce_r->bits()) {
         ExprRef e = createConcat(
-            ce_l,
-            createUDiv(
-              ce_r,
-              createExtract(r, 0, ce_r->bits())));
+            ce_l, createUDiv(ce_r, createExtract(r, 0, ce_r->bits())));
         return e;
       }
     }
@@ -972,16 +935,17 @@ ExprRef SymbolicExprBuilder::createAnd(ExprRef l, ExprRef r) {
       QSYM_ASSERT(nce_l != NULL);
       return createAnd(nce_l, nce_r);
     }
-  }
-  else
+  } else
     return ExprBuilder::createAnd(l, r);
 }
 
-ExprRef SymbolicExprBuilder::createAnd(ConstantExprRef l, NonConstantExprRef r) {
+ExprRef SymbolicExprBuilder::createAnd(ConstantExprRef l,
+                                       NonConstantExprRef r) {
   return ExprBuilder::createAnd(l, r);
 }
 
-ExprRef SymbolicExprBuilder::createAnd(NonConstantExprRef l, NonConstantExprRef r) {
+ExprRef SymbolicExprBuilder::createAnd(NonConstantExprRef l,
+                                       NonConstantExprRef r) {
   // A & A  ==> A
   if (l == r)
     return l;
@@ -991,9 +955,8 @@ ExprRef SymbolicExprBuilder::createAnd(NonConstantExprRef l, NonConstantExprRef 
     if (auto ce_r = castAs<ConcatExpr>(r)) {
       if (ce_l->getLeft()->bits() == ce_r->getLeft()->bits()) {
         // right bits are same, because it is binary operation
-        return createConcat(
-            createAnd(l->getLeft(), r->getLeft()),
-            createAnd(l->getRight(), r->getRight()));
+        return createConcat(createAnd(l->getLeft(), r->getLeft()),
+                            createAnd(l->getRight(), r->getRight()));
       }
     }
   }
@@ -1001,7 +964,7 @@ ExprRef SymbolicExprBuilder::createAnd(NonConstantExprRef l, NonConstantExprRef 
 }
 
 ExprRef SymbolicExprBuilder::createOr(ExprRef l, ExprRef r) {
- if (ExprRef e = simplifyExclusiveExpr(l, r))
+  if (ExprRef e = simplifyExclusiveExpr(l, r))
     return e;
 
   if (NonConstantExprRef nce_r = castAs<NonConstantExpr>(r)) {
@@ -1012,8 +975,7 @@ ExprRef SymbolicExprBuilder::createOr(ExprRef l, ExprRef r) {
       QSYM_ASSERT(nce_l != NULL);
       return createOr(nce_l, nce_r);
     }
-  }
-  else
+  } else
     return ExprBuilder::createOr(l, r);
 }
 
@@ -1023,17 +985,16 @@ ExprRef SymbolicExprBuilder::createOr(ConstantExprRef l, NonConstantExprRef r) {
     // TODO: only for constant case
     return createConcat(
         createOr(
-          createExtract(l, ce->getRight()->bits(), ce->getLeft()->bits()),
-          ce->getLeft()),
-        createOr(
-          createExtract(l, 0, ce->getRight()->bits()),
-          ce->getRight()));
+            createExtract(l, ce->getRight()->bits(), ce->getLeft()->bits()),
+            ce->getLeft()),
+        createOr(createExtract(l, 0, ce->getRight()->bits()), ce->getRight()));
   }
 
   return ExprBuilder::createOr(l, r);
 }
 
-ExprRef SymbolicExprBuilder::createOr(NonConstantExprRef l, NonConstantExprRef r) {
+ExprRef SymbolicExprBuilder::createOr(NonConstantExprRef l,
+                                      NonConstantExprRef r) {
   // A | A = A
   if (l == r)
     return l;
@@ -1043,9 +1004,8 @@ ExprRef SymbolicExprBuilder::createOr(NonConstantExprRef l, NonConstantExprRef r
     if (auto ce_r = castAs<ConcatExpr>(r)) {
       if (ce_l->getLeft()->bits() == ce_r->getLeft()->bits()) {
         // right bits are same, because it is binary operation
-        return createConcat(
-            createOr(l->getLeft(), r->getLeft()),
-            createOr(l->getRight(), r->getRight()));
+        return createConcat(createOr(l->getLeft(), r->getLeft()),
+                            createOr(l->getRight(), r->getRight()));
       }
     }
   }
@@ -1063,7 +1023,8 @@ ExprRef SymbolicExprBuilder::createXor(ExprRef l, ExprRef r) {
   return ExprBuilder::createXor(l, r);
 }
 
-ExprRef SymbolicExprBuilder::createXor(NonConstantExprRef l, NonConstantExprRef r) {
+ExprRef SymbolicExprBuilder::createXor(NonConstantExprRef l,
+                                       NonConstantExprRef r) {
   if (l == r)
     return createConstant(0, l->bits());
   else
@@ -1109,10 +1070,8 @@ ExprRef SymbolicExprBuilder::createLNot(ExprRef e) {
   return ExprBuilder::createLNot(e);
 }
 
-ExprRef SymbolicExprBuilder::createIte(
-    ExprRef expr_cond,
-    ExprRef expr_true,
-    ExprRef expr_false) {
+ExprRef SymbolicExprBuilder::createIte(ExprRef expr_cond, ExprRef expr_true,
+                                       ExprRef expr_false) {
   if (auto BE = castAs<BoolExpr>(expr_cond))
     return BE->value() ? expr_true : expr_false;
   if (auto NE = castAs<LNotExpr>(expr_cond))
@@ -1120,14 +1079,14 @@ ExprRef SymbolicExprBuilder::createIte(
   return ExprBuilder::createIte(expr_cond, expr_true, expr_false);
 }
 
-ExprBuilder* PruneExprBuilder::create() {
-  ExprBuilder* base = new BaseExprBuilder();
-  ExprBuilder* commu = new CommutativeExprBuilder();
-  ExprBuilder* common = new CommonSimplifyExprBuilder();
-  ExprBuilder* const_folding = new ConstantFoldingExprBuilder();
-  ExprBuilder* symbolic = new SymbolicExprBuilder();
-  ExprBuilder* cache = new CacheExprBuilder();
-  ExprBuilder* fuzz = new PruneExprBuilder();
+ExprBuilder *PruneExprBuilder::create() {
+  ExprBuilder *base = new BaseExprBuilder();
+  ExprBuilder *commu = new CommutativeExprBuilder();
+  ExprBuilder *common = new CommonSimplifyExprBuilder();
+  ExprBuilder *const_folding = new ConstantFoldingExprBuilder();
+  ExprBuilder *symbolic = new SymbolicExprBuilder();
+  ExprBuilder *cache = new CacheExprBuilder();
+  ExprBuilder *fuzz = new PruneExprBuilder();
 
   // commu -> symbolic -> common -> constant folding -> fuzz -> cache -> base
   commu->setNext(symbolic);
@@ -1139,6 +1098,8 @@ ExprBuilder* PruneExprBuilder::create() {
   return commu;
 }
 
-{CODEGEN}
+{
+  CODEGEN
+}
 
 } // namespace qsym

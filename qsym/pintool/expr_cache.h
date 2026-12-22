@@ -16,16 +16,15 @@ struct WeakExprRefHash {
 };
 
 struct WeakExprRefEqual {
-  bool operator()(const WeakExprRef l,
-      const WeakExprRef r) const {
+  bool operator()(const WeakExprRef l, const WeakExprRef r) const {
     if (l.expired() || r.expired())
       return false;
     return equalShallowly(*l.lock(), *r.lock());
   }
 };
 
-typedef std::unordered_set
-  <WeakExprRef, WeakExprRefHash, WeakExprRefEqual> WeakExprRefSetTy;
+typedef std::unordered_set<WeakExprRef, WeakExprRefHash, WeakExprRefEqual>
+    WeakExprRefSetTy;
 typedef std::queue<WeakExprRef> WeakExprRefQueueTy;
 
 class ExprCache {

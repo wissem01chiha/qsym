@@ -10,7 +10,7 @@ namespace qsym {
 class ExprBuilder {
 public:
   ExprBuilder();
-  void setNext(ExprBuilder* next);
+  void setNext(ExprBuilder *next);
 
   // {BEGIN:FUNC}
   virtual ExprRef createBool(bool b);
@@ -49,7 +49,8 @@ public:
   virtual ExprRef createLOr(ExprRef l, ExprRef r);
   virtual ExprRef createLAnd(ExprRef l, ExprRef r);
   virtual ExprRef createLNot(ExprRef e);
-  virtual ExprRef createIte(ExprRef expr_cond, ExprRef expr_true, ExprRef expr_false);
+  virtual ExprRef createIte(ExprRef expr_cond, ExprRef expr_true,
+                            ExprRef expr_false);
   // {END:FUNC}
 
   // utility functions
@@ -67,7 +68,7 @@ public:
   ExprRef createTrunc(ExprRef e, UINT32 bits);
 
 protected:
-  ExprBuilder* next_;
+  ExprBuilder *next_;
 };
 
 class BaseExprBuilder : public ExprBuilder {
@@ -110,7 +111,8 @@ public:
   ExprRef createLOr(ExprRef l, ExprRef r) override;
   ExprRef createLAnd(ExprRef l, ExprRef r) override;
   ExprRef createLNot(ExprRef e) override;
-  ExprRef createIte(ExprRef expr_cond, ExprRef expr_true, ExprRef expr_false) override;
+  ExprRef createIte(ExprRef expr_cond, ExprRef expr_true,
+                    ExprRef expr_false) override;
   // {END:BASE}
 };
 
@@ -149,7 +151,8 @@ public:
   ExprRef createLOr(ExprRef l, ExprRef r) override;
   ExprRef createLAnd(ExprRef l, ExprRef r) override;
   ExprRef createLNot(ExprRef e) override;
-  ExprRef createIte(ExprRef expr_cond, ExprRef expr_true, ExprRef expr_false) override;
+  ExprRef createIte(ExprRef expr_cond, ExprRef expr_true,
+                    ExprRef expr_false) override;
   // {END:CACHE}
 
 protected:
@@ -158,7 +161,6 @@ protected:
   void insertToCache(ExprRef e);
   ExprRef findInCache(ExprRef e);
   ExprRef findOrInsert(ExprRef new_expr);
-
 };
 
 class CommutativeExprBuilder : public ExprBuilder {
@@ -241,9 +243,10 @@ public:
   ExprRef createLOr(ExprRef l, ExprRef r) override;
   ExprRef createLAnd(ExprRef l, ExprRef r) override;
   ExprRef createLNot(ExprRef e) override;
-  ExprRef createIte(ExprRef expr_cond, ExprRef expr_true, ExprRef expr_false) override;
+  ExprRef createIte(ExprRef expr_cond, ExprRef expr_true,
+                    ExprRef expr_false) override;
 
-  static ExprBuilder* create();
+  static ExprBuilder *create();
 };
 
 class SymbolicExprBuilder : public ExprBuilder {
@@ -262,13 +265,11 @@ public:
   ExprRef createLOr(ExprRef l, ExprRef r) override;
   ExprRef createLAnd(ExprRef l, ExprRef r) override;
   ExprRef createLNot(ExprRef e);
-  ExprRef createIte(
-    ExprRef expr_cond,
-    ExprRef expr_true,
-    ExprRef expr_false) override;
+  ExprRef createIte(ExprRef expr_cond, ExprRef expr_true,
+                    ExprRef expr_false) override;
   ExprRef createExtract(ExprRef op, UINT32 index, UINT32 bits) override;
 
-  static ExprBuilder* create();
+  static ExprBuilder *create();
 
 private:
   ExprRef createAdd(ConstantExprRef l, NonConstantExprRef r);
@@ -286,35 +287,36 @@ private:
 
   ExprRef simplifyLNot(ExprRef);
   ExprRef simplifyExclusiveExpr(ExprRef l, ExprRef r);
-  };
+};
 
 class PruneExprBuilder : public ExprBuilder {
-  public:
-    // {BEGIN:FUZZ}
-    ExprRef createZExt(ExprRef e, UINT32 bits) override;
-    ExprRef createSExt(ExprRef e, UINT32 bits) override;
-    ExprRef createAdd(ExprRef l, ExprRef r) override;
-    ExprRef createSub(ExprRef l, ExprRef r) override;
-    ExprRef createMul(ExprRef l, ExprRef r) override;
-    ExprRef createUDiv(ExprRef l, ExprRef r) override;
-    ExprRef createSDiv(ExprRef l, ExprRef r) override;
-    ExprRef createURem(ExprRef l, ExprRef r) override;
-    ExprRef createSRem(ExprRef l, ExprRef r) override;
-    ExprRef createNeg(ExprRef e) override;
-    ExprRef createNot(ExprRef e) override;
-    ExprRef createAnd(ExprRef l, ExprRef r) override;
-    ExprRef createOr(ExprRef l, ExprRef r) override;
-    ExprRef createXor(ExprRef l, ExprRef r) override;
-    ExprRef createShl(ExprRef l, ExprRef r) override;
-    ExprRef createLShr(ExprRef l, ExprRef r) override;
-    ExprRef createAShr(ExprRef l, ExprRef r) override;
-    ExprRef createLOr(ExprRef l, ExprRef r) override;
-    ExprRef createLAnd(ExprRef l, ExprRef r) override;
-    ExprRef createLNot(ExprRef e) override;
-    ExprRef createIte(ExprRef expr_cond, ExprRef expr_true, ExprRef expr_false) override;
-    // {END:FUZZ}
+public:
+  // {BEGIN:FUZZ}
+  ExprRef createZExt(ExprRef e, UINT32 bits) override;
+  ExprRef createSExt(ExprRef e, UINT32 bits) override;
+  ExprRef createAdd(ExprRef l, ExprRef r) override;
+  ExprRef createSub(ExprRef l, ExprRef r) override;
+  ExprRef createMul(ExprRef l, ExprRef r) override;
+  ExprRef createUDiv(ExprRef l, ExprRef r) override;
+  ExprRef createSDiv(ExprRef l, ExprRef r) override;
+  ExprRef createURem(ExprRef l, ExprRef r) override;
+  ExprRef createSRem(ExprRef l, ExprRef r) override;
+  ExprRef createNeg(ExprRef e) override;
+  ExprRef createNot(ExprRef e) override;
+  ExprRef createAnd(ExprRef l, ExprRef r) override;
+  ExprRef createOr(ExprRef l, ExprRef r) override;
+  ExprRef createXor(ExprRef l, ExprRef r) override;
+  ExprRef createShl(ExprRef l, ExprRef r) override;
+  ExprRef createLShr(ExprRef l, ExprRef r) override;
+  ExprRef createAShr(ExprRef l, ExprRef r) override;
+  ExprRef createLOr(ExprRef l, ExprRef r) override;
+  ExprRef createLAnd(ExprRef l, ExprRef r) override;
+  ExprRef createLNot(ExprRef e) override;
+  ExprRef createIte(ExprRef expr_cond, ExprRef expr_true,
+                    ExprRef expr_false) override;
+  // {END:FUZZ}
 
-    static ExprBuilder* create();
+  static ExprBuilder *create();
 };
 
 extern ExprBuilder *g_expr_builder;
@@ -322,4 +324,3 @@ extern ExprBuilder *g_expr_builder;
 } // namespace qsym
 
 #endif // QSYM_EXPR_BUILDER_H_
-

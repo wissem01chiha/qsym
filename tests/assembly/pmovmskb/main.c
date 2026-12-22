@@ -1,8 +1,8 @@
 #include "common.h"
+#include <stdint.h>
 #include <string.h>
 #include <unistd.h>
 #include <xmmintrin.h>
-#include <stdint.h>
 
 int main() {
   __m128i a = _mm_setzero_si128();

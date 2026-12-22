@@ -1,9 +1,9 @@
 #include "common.h"
-#include <unistd.h>
 #include <stdint.h>
+#include <unistd.h>
 
 #ifndef __x86_64__
-  #error "Only for x86_64"
+#error "Only for x86_64"
 #endif
 
 int main() {
@@ -11,13 +11,12 @@ int main() {
   read(0, &a, sizeof(a));
   read(0, &b, sizeof(b));
 
-  __asm__(
-      "mov %1, %%rax\n"
-      "cdqe\n"
-      "mov %%rax, %0\n"
-      : "=r"(c)
-      : "r"(a)
-      : "rax");
+  __asm__("mov %1, %%rax\n"
+          "cdqe\n"
+          "mov %%rax, %0\n"
+          : "=r"(c)
+          : "r"(a)
+          : "rax");
 
   if (b == c)
     good();

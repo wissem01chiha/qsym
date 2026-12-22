@@ -1,6 +1,6 @@
-#include <unistd.h>
 #include "common.h"
 #include "prng.h"
+#include <unistd.h>
 
 int main() {
   uint64_t seed;

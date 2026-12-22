@@ -4,19 +4,17 @@
 
 #include "common.h"
 
-uint64_t additive(uint8_t* data, uint32_t s) {
-    uint32_t i;
-    uint64_t csum = 0xDEADBEEFC0FFEE;
+uint64_t additive(uint8_t *data, uint32_t s) {
+  uint32_t i;
+  uint64_t csum = 0xDEADBEEFC0FFEE;
 
-    if(s % sizeof(uint64_t))
-        return csum;
-
-    for(i = 0; i < s; i+=sizeof(uint64_t))
-        csum += *(uint64_t*)(data+i);
+  if (s % sizeof(uint64_t))
     return csum;
+
+  for (i = 0; i < s; i += sizeof(uint64_t))
+    csum += *(uint64_t *)(data + i);
+  return csum;
 }
-
-
 
 int main(void) {
   char data[128];

@@ -24,9 +24,8 @@
 
 cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
 
-
 if(NOT UNIX)
-  message(FATAL_ERROR "Qsym is Supported Only On Unix Platforms")
+    message(FATAL_ERROR "Qsym is Supported Only On Unix Platforms")
 endif()
 
 project(Qsym)
@@ -38,7 +37,9 @@ option(Z3_TRUST_SYSTEM_VERSION "trust a suitable z3 installed version" ON)
 option(QSYM_TESTS_TARGETS "Enable building Qsym custom cmake test targts" OFF)
 
 # Qsym doesn't work with old versions of Z3
-set(Z3_VERSION "4.5.0" CACHE STRING "Z3 version")
+set(Z3_VERSION
+    "4.5.0"
+    CACHE STRING "Z3 version")
 
 # Qsym do not support newer LLVM versions
 set(LLVM_VERSION "3.4")
@@ -55,33 +56,31 @@ add_compile_definitions(TARGET_IA32E TARGET_LINUX FUND_TC_HOSTCPU)
 set(QSYM_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/qsym/pintool")
 
 set(QsymSrc
-  ${QSYM_SOURCE_DIR}/codegen/expr.cpp
-  ${QSYM_SOURCE_DIR}/codegen/expr_builder.cpp
-  ${QSYM_SOURCE_DIR}/expr_cache.cpp
-  ${QSYM_SOURCE_DIR}/expr_evaluate.cpp
-  ${QSYM_SOURCE_DIR}/solver.cpp
-  ${QSYM_SOURCE_DIR}/dependency.cpp
-  ${QSYM_SOURCE_DIR}/logging.cpp
-  ${QSYM_SOURCE_DIR}/afl_trace_map.cpp
-  ${QSYM_SOURCE_DIR}/allocation.cpp
-  ${QSYM_SOURCE_DIR}/call_stack_manager.cpp
-  ${CMAKE_SOURCE_DIR}/third_party/llvm/range.cpp
-  ${CMAKE_SOURCE_DIR}/third_party/xxhash/xxhash.cpp)
+    ${QSYM_SOURCE_DIR}/codegen/expr.cpp
+    ${QSYM_SOURCE_DIR}/codegen/expr_builder.cpp
+    ${QSYM_SOURCE_DIR}/expr_cache.cpp
+    ${QSYM_SOURCE_DIR}/expr_evaluate.cpp
+    ${QSYM_SOURCE_DIR}/solver.cpp
+    ${QSYM_SOURCE_DIR}/dependency.cpp
+    ${QSYM_SOURCE_DIR}/logging.cpp
+    ${QSYM_SOURCE_DIR}/afl_trace_map.cpp
+    ${QSYM_SOURCE_DIR}/allocation.cpp
+    ${QSYM_SOURCE_DIR}/call_stack_manager.cpp
+    ${CMAKE_SOURCE_DIR}/third_party/llvm/range.cpp
+    ${CMAKE_SOURCE_DIR}/third_party/xxhash/xxhash.cpp)
 
 add_library(QsymStatic STATIC ${QsymSrc})
 set_property(TARGET QsymStatic PROPERTY POSITION_INDEPENDENT_CODE 1)
 add_dependencies(QsymStatic z3)
 
 if(BUILD_SHARED_LIBS)
-  add_library(QsymShared SHARED ${QsymSrc})
-  add_dependencies(QsymShared z3)
+    add_library(QsymShared SHARED ${QsymSrc})
+    add_dependencies(QsymShared z3)
 endif()
 
-target_include_directories(QsymStatic PUBLIC
-  "${Z3_SOURCE_DIR}/src/api/c++"
-  "${Z3_SOURCE_DIR}/src/api"
-  "${CMAKE_CURRENT_SOURCE_DIR}"
-  "${QSYM_SOURCE_DIR}")
+target_include_directories(
+    QsymStatic PUBLIC "${Z3_SOURCE_DIR}/src/api/c++" "${Z3_SOURCE_DIR}/src/api"
+                      "${CMAKE_CURRENT_SOURCE_DIR}" "${QSYM_SOURCE_DIR}")
 
 # We need to get the LLVM support component for llvm::APInt.
 llvm_map_components_to_libnames(QSYM_LLVM_DEPS support)
@@ -92,13 +91,13 @@ set(QsymDeps ${Z3_LIBRARIES} ${QSYM_LLVM_DEPS})
 # so we link the final libraries one by one
 # https://gitlab.kitware.com/cmake/cmake/-/issues/18090
 if(BUILD_SHARED_LIBS)
-  target_link_libraries(QsymShared ${QsymDeps})
-  target_include_directories(QsymShared PUBLIC ${PIN_INCLUDE_DIRS})
+    target_link_libraries(QsymShared ${QsymDeps})
+    target_include_directories(QsymShared PUBLIC ${PIN_INCLUDE_DIRS})
 endif()
 target_link_libraries(QsymStatic ${QsymDeps})
 
 target_include_directories(QsymStatic PUBLIC ${PIN_INCLUDE_DIRS})
 
 if(QSYM_TESTS_TARGETS)
-  add_subdirectory(tests)
+    add_subdirectory(tests)
 endif()

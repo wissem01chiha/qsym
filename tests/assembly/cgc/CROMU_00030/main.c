@@ -1,5 +1,5 @@
-#include "prng.h"
 #include "common.h"
+#include "prng.h"
 #include <stdio.h>
 #include <unistd.h>
 

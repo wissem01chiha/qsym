@@ -1,9 +1,9 @@
 #include "common.h"
+#include <smmintrin.h>
+#include <stdint.h>
 #include <string.h>
 #include <unistd.h>
 #include <xmmintrin.h>
-#include <smmintrin.h>
-#include <stdint.h>
 
 int main() {
   // 0, 3, 1, 2 == 54

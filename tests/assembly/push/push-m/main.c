@@ -1,6 +1,6 @@
 #include "common.h"
-#include <unistd.h>
 #include <stdint.h>
+#include <unistd.h>
 
 int main() {
   int n, v;
@@ -9,13 +9,12 @@ int main() {
 
   // TODO: Support x86-64
 #ifdef __i386__
-  __asm__(
-      "push %2\n"
-      "pop %1\n"
-      "mov %1, %0\n"
-      : "=r"(v), "+r"(tmp)
-      : "m"(n)
-      : "eax");
+  __asm__("push %2\n"
+          "pop %1\n"
+          "mov %1, %0\n"
+          : "=r"(v), "+r"(tmp)
+          : "m"(n)
+          : "eax");
 #else
   v = n;
 #endif

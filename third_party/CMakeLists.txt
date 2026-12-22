@@ -25,13 +25,16 @@
 set(PIN_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/pin-2.14-gcc.4.4.7-linux")
 
 set(PIN_INCLUDE_DIRS
-  "${PIN_SOURCE_DIR}/source/include/pin"
-  "${PIN_SOURCE_DIR}/source/include/pin/gen"
-  "${PIN_SOURCE_DIR}/extras/components/include"
-  "${PIN_SOURCE_DIR}/extras/xed-ia32/include/xed"
-  "${PIN_SOURCE_DIR}/extras/xed-intel64/include"
-  "${PIN_SOURCE_DIR}/extras/crt/include"
-)
+    "${PIN_SOURCE_DIR}/source/include/pin"
+    "${PIN_SOURCE_DIR}/source/include/pin/gen"
+    "${PIN_SOURCE_DIR}/extras/components/include"
+    "${PIN_SOURCE_DIR}/extras/xed-ia32/include/xed"
+    "${PIN_SOURCE_DIR}/extras/xed-intel64/include"
+    "${PIN_SOURCE_DIR}/extras/crt/include")
 
-set(PIN_SOURCE_DIR "${PIN_SOURCE_DIR}" PARENT_SCOPE)
-set(PIN_INCLUDE_DIRS "${PIN_INCLUDE_DIRS}" PARENT_SCOPE)
+set(PIN_SOURCE_DIR
+    "${PIN_SOURCE_DIR}"
+    PARENT_SCOPE)
+set(PIN_INCLUDE_DIRS
+    "${PIN_INCLUDE_DIRS}"
+    PARENT_SCOPE)

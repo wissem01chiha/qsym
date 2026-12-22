@@ -1,5 +1,3 @@
 #include "cmov.h"
 
-int main() {
-  CMOV_RR(cmovbe);
-}
+int main() { CMOV_RR(cmovbe); }

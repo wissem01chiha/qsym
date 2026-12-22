@@ -1,8 +1,8 @@
 #ifndef QSYM_FLAGS_H_
 #define QSYM_FLAGS_H_
 
-#include "pin.H"
 #include "memory.h"
+#include "pin.H"
 
 namespace qsym {
 
@@ -52,103 +52,91 @@ enum InstrType {
   INSTR_LAST = INSTR_CF_AND_OF
 };
 
-
 namespace {
 inline UINT32 getAffectedEflagsFromOpKind(OpKind op_kind) {
   switch (op_kind) {
-    case CC_OP_ADD:
-    case CC_OP_SUB:
-    case CC_OP_LOGIC:
-    case CC_OP_SHL:
-    case CC_OP_SHR:
-    case CC_OP_SMUL:
-    case CC_OP_UMUL:
-      return EFLAGS_CF
-        | EFLAGS_PF
-        | EFLAGS_ZF
-        | EFLAGS_SF
-        | EFLAGS_OF;
-    case CC_OP_BT:
-      return EFLAGS_CF;
-    case CC_OP_INC:
-    case CC_OP_DEC:
-      return EFLAGS_PF
-        | EFLAGS_ZF
-        | EFLAGS_SF
-        | EFLAGS_OF;
-    case CC_OP_ROR:
-    case CC_OP_ROL:
-      return EFLAGS_CF
-        | EFLAGS_OF;
-    default:
-      UNREACHABLE();
-      return 0;
+  case CC_OP_ADD:
+  case CC_OP_SUB:
+  case CC_OP_LOGIC:
+  case CC_OP_SHL:
+  case CC_OP_SHR:
+  case CC_OP_SMUL:
+  case CC_OP_UMUL:
+    return EFLAGS_CF | EFLAGS_PF | EFLAGS_ZF | EFLAGS_SF | EFLAGS_OF;
+  case CC_OP_BT:
+    return EFLAGS_CF;
+  case CC_OP_INC:
+  case CC_OP_DEC:
+    return EFLAGS_PF | EFLAGS_ZF | EFLAGS_SF | EFLAGS_OF;
+  case CC_OP_ROR:
+  case CC_OP_ROL:
+    return EFLAGS_CF | EFLAGS_OF;
+  default:
+    UNREACHABLE();
+    return 0;
   }
 }
 
 inline UINT32 getUndefinedEflagsFromOpKind(OpKind op_kind) {
   switch (op_kind) {
-    case CC_OP_BT:
-      return EFLAGS_OF
-        | EFLAGS_SF
-        | EFLAGS_AF
-        | EFLAGS_PF;
-    case CC_OP_ADD:
-    case CC_OP_SUB:
-    case CC_OP_LOGIC:
-    case CC_OP_SHL:
-    case CC_OP_SHR:
-    case CC_OP_SMUL:
-    case CC_OP_UMUL:
-    case CC_OP_INC:
-    case CC_OP_DEC:
-    case CC_OP_ROR:
-    case CC_OP_ROL:
-      return 0;
-    default:
-      UNREACHABLE();
-      return 0;
+  case CC_OP_BT:
+    return EFLAGS_OF | EFLAGS_SF | EFLAGS_AF | EFLAGS_PF;
+  case CC_OP_ADD:
+  case CC_OP_SUB:
+  case CC_OP_LOGIC:
+  case CC_OP_SHL:
+  case CC_OP_SHR:
+  case CC_OP_SMUL:
+  case CC_OP_UMUL:
+  case CC_OP_INC:
+  case CC_OP_DEC:
+  case CC_OP_ROR:
+  case CC_OP_ROL:
+    return 0;
+  default:
+    UNREACHABLE();
+    return 0;
   }
 }
 
 inline UINT32 getEflagsFromOpKind(OpKind op_kind) {
-  return getAffectedEflagsFromOpKind(op_kind)
-    | getUndefinedEflagsFromOpKind(op_kind);
+  return getAffectedEflagsFromOpKind(op_kind) |
+         getUndefinedEflagsFromOpKind(op_kind);
 }
 
 inline UINT32 getEflagsFromJcc(JccKind jcc_c) {
   switch (jcc_c) {
-    case JCC_B:
-      return EFLAGS_CF;
-    case JCC_BE:
-      return EFLAGS_CF | EFLAGS_ZF;
-    case JCC_L:
-      return EFLAGS_SF | EFLAGS_OF;
-    case JCC_LE:
-      return EFLAGS_SF | EFLAGS_OF | EFLAGS_ZF;
-    case JCC_S:
-      return EFLAGS_SF;
-    case JCC_Z:
-      return EFLAGS_ZF;
-    case JCC_O:
-      return EFLAGS_OF;
-    case JCC_P:
-      return EFLAGS_PF;
-    default:
-      UNREACHABLE();
-      return 0;
+  case JCC_B:
+    return EFLAGS_CF;
+  case JCC_BE:
+    return EFLAGS_CF | EFLAGS_ZF;
+  case JCC_L:
+    return EFLAGS_SF | EFLAGS_OF;
+  case JCC_LE:
+    return EFLAGS_SF | EFLAGS_OF | EFLAGS_ZF;
+  case JCC_S:
+    return EFLAGS_SF;
+  case JCC_Z:
+    return EFLAGS_ZF;
+  case JCC_O:
+    return EFLAGS_OF;
+  case JCC_P:
+    return EFLAGS_PF;
+  default:
+    UNREACHABLE();
+    return 0;
   }
 }
 
 } // anonymous namespace
 
 class FlagOperation {
- public:
+public:
   FlagOperation();
   virtual ~FlagOperation();
 
-  void set(OpKind kind, ExprRef expr_result,
-    ExprRef expr_dst, ExprRef expr_src);
+  void set(OpKind kind, ExprRef expr_result, ExprRef expr_dst,
+           ExprRef expr_src);
 
   UINT32 flags() { return flags_; }
 
@@ -164,7 +152,7 @@ class FlagOperation {
   virtual ExprRef computeZF();
   virtual ExprRef computePF();
 
- protected:
+protected:
   OpKind kind_;
   UINT32 flags_;
   INT32 timestamp_;
@@ -174,80 +162,80 @@ class FlagOperation {
 };
 
 class AddFlagOperation : public FlagOperation {
- public:
-   ExprRef computeCF() override;
-   ExprRef computeOF() override;
+public:
+  ExprRef computeCF() override;
+  ExprRef computeOF() override;
 };
 
 class SubFlagOperation : public FlagOperation {
- public:
-   ExprRef computeCF() override;
-   ExprRef computeOF() override;
+public:
+  ExprRef computeCF() override;
+  ExprRef computeOF() override;
 };
 
 class LogicFlagOperation : public FlagOperation {
- public:
-   ExprRef computeCF() override;
-   ExprRef computeOF() override;
+public:
+  ExprRef computeCF() override;
+  ExprRef computeOF() override;
 };
 
 class IncFlagOperation : public FlagOperation {
- public:
-   ExprRef computeOF() override;
+public:
+  ExprRef computeOF() override;
 };
 
 class DecFlagOperation : public FlagOperation {
- public:
-   ExprRef computeOF() override;
+public:
+  ExprRef computeOF() override;
 };
 
 class ShiftFlagOperation : public FlagOperation {
- public:
-   ExprRef computeOF() override;
+public:
+  ExprRef computeOF() override;
 };
 
 class ShlFlagOperation : public ShiftFlagOperation {
- public:
-   ExprRef computeCF() override;
+public:
+  ExprRef computeCF() override;
 };
 
 class ShrFlagOperation : public ShiftFlagOperation {
- public:
-   ExprRef computeCF() override;
+public:
+  ExprRef computeCF() override;
 };
 
 class RolFlagOperation : public FlagOperation {
- public:
-   ExprRef computeCF() override;
-   ExprRef computeOF() override;
+public:
+  ExprRef computeCF() override;
+  ExprRef computeOF() override;
 };
 
 class RorFlagOperation : public FlagOperation {
- public:
-   ExprRef computeCF() override;
-   ExprRef computeOF() override;
+public:
+  ExprRef computeCF() override;
+  ExprRef computeOF() override;
 };
 
 class MulFlagOperation : public FlagOperation {
- protected:
-   ExprRef _computeOF(bool sign);
+protected:
+  ExprRef _computeOF(bool sign);
 };
 
 class SMulFlagOperation : public MulFlagOperation {
- public:
-   ExprRef computeOF() override;
-   ExprRef computeCF() override;
+public:
+  ExprRef computeOF() override;
+  ExprRef computeCF() override;
 };
 
 class UMulFlagOperation : public MulFlagOperation {
- public:
-   ExprRef computeOF() override;
-   ExprRef computeCF() override;
+public:
+  ExprRef computeOF() override;
+  ExprRef computeCF() override;
 };
 
 class BtFlagOperation : public FlagOperation {
- public:
-   ExprRef computeCF() override;
+public:
+  ExprRef computeCF() override;
 };
 
 class Eflags {
@@ -271,22 +259,22 @@ public:
     return (valid_set_ & eflags) == eflags;
   }
 
-  void set(OpKind kind, ExprRef expr_result,
-      ExprRef expr_dst, ExprRef expr_src);
+  void set(OpKind kind, ExprRef expr_result, ExprRef expr_dst,
+           ExprRef expr_src);
 
-  ExprRef computeJcc(const CONTEXT* ctx, JccKind jcc_c, bool inv);
-  ExprRef computeJccAsBV(const CONTEXT* ctx, JccKind jcc_c, bool inv, INT32 size);
+  ExprRef computeJcc(const CONTEXT *ctx, JccKind jcc_c, bool inv);
+  ExprRef computeJccAsBV(const CONTEXT *ctx, JccKind jcc_c, bool inv,
+                         INT32 size);
 
- private:
+private:
   UINT32 valid_set_;
   FlagOperation *operations_[CC_OP_LAST];
   OpKind op_kinds_[CC_OP_LAST];
   UINT32 start_;
 
-  ExprRef computeFastJcc(const CONTEXT* ctx, JccKind jcc_c, bool inv);
-  ExprRef computeSlowJcc(const CONTEXT* ctx, JccKind jcc_c, bool inv);
+  ExprRef computeFastJcc(const CONTEXT *ctx, JccKind jcc_c, bool inv);
+  ExprRef computeSlowJcc(const CONTEXT *ctx, JccKind jcc_c, bool inv);
   ExprRef computeFlag(Eflag flag);
-
 };
 
 } // namespace qsym

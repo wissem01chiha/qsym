@@ -1,5 +1,5 @@
-#include <unistd.h>
 #include "common.h"
+#include <unistd.h>
 
 int main() {
   int v = 0;
@@ -7,7 +7,7 @@ int main() {
   read(0, &n, sizeof(n));
 
   for (int i = 0; i < 0x1000; i++) {
-      n = n + i;
+    n = n + i;
   }
 
   if (n == 0xdf2db6ef)

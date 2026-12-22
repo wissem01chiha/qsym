@@ -5,12 +5,12 @@ int main() {
   int n;
   read(0, &n, sizeof(n));
   __asm__ goto("add $0xdeadbeef, %0\n"
-      "jl %l1\n"
-      "jmp %l2\n"
-      :
-      : "r"(n)
-      :
-      : good, bad);
+               "jl %l1\n"
+               "jmp %l2\n"
+               :
+               : "r"(n)
+               :
+               : good, bad);
 good:
   good();
   return 0;

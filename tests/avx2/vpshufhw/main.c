@@ -1,8 +1,8 @@
 #include "common.h"
-#include <string.h>
-#include <unistd.h>
 #include <immintrin.h>
 #include <stdint.h>
+#include <string.h>
+#include <unistd.h>
 
 int main() {
   __m256i a = _mm256_setzero_si256();

@@ -6,9 +6,9 @@ int main() {
   read(0, &a, sizeof(a));
 
   __asm("bswap %1\n"
-      "mov %1, %0\n"
-      : "=m"(b)
-      : "r"(a));
+        "mov %1, %0\n"
+        : "=m"(b)
+        : "r"(a));
 
   if (b == 0xdeadbeef)
     good();

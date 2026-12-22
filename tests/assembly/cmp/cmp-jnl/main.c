@@ -1,5 +1,3 @@
 #include "cmp.h"
 
-int main(void) {
-  TEST_JCC(jnl);
-}
+int main(void) { TEST_JCC(jnl); }

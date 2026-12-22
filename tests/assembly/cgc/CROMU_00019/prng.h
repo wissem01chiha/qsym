@@ -46,6 +46,6 @@ uint32_t random_in_range(uint32_t min, uint32_t max);
 // Multipliers chosen from "Tables of Linear Congruetial Generators of
 // Different Sizes and Good Lattice Structure" by Pierre L'Ecuyer.
 #define MULTIPLIER_1024 1865811235122147685LL
-#define MULTIPLIER_64	1803442709493370165LL
+#define MULTIPLIER_64 1803442709493370165LL
 
 #endif // PRNG_H

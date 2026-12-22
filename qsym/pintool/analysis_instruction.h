@@ -1,10 +1,10 @@
 #ifndef QSYM_ANALYSIS_INSTRUCTION_H_
 #define QSYM_ANALYSIS_INSTRUCTION_H_
 
-#include "pin.H"
 #include "compiler.h"
 #include "expr.h"
 #include "flags.h"
+#include "pin.H"
 
 namespace qsym {
 enum {

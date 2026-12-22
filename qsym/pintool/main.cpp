@@ -1,48 +1,48 @@
 #include <cstdio>
 #include <errno.h>
-#include <sys/socket.h>
+#include <set>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/socket.h>
 #include <unistd.h>
-#include <set>
 
-#include "third_party/libdft/syscall_hook.h"
-#include "third_party/libdft/api.h"
-#include "solver.h"
-#include "memory.h"
 #include "expr.h"
+#include "memory.h"
+#include "solver.h"
+#include "third_party/libdft/api.h"
+#include "third_party/libdft/syscall_hook.h"
 
 namespace qsym {
-  const int     kExitFailure = -1;
-  const char*   kDlibSuffix = ".so";
+const int kExitFailure = -1;
+const char *kDlibSuffix = ".so";
 
-  z3::context   g_z3_context;
-  Memory        g_memory;
-  REG           g_thread_context_reg;
-  Solver        *g_solver;
-  ExprBuilder   *g_expr_builder;
-  CallStackManager g_call_stack_manager;
-}
+z3::context g_z3_context;
+Memory g_memory;
+REG g_thread_context_reg;
+Solver *g_solver;
+ExprBuilder *g_expr_builder;
+CallStackManager g_call_stack_manager;
+} // namespace qsym
 
 #define SYS_SOCKET 1
 
 using namespace qsym;
 
-static KNOB<size_t> g_opt_stdin(KNOB_MODE_WRITEONCE, "pintool",
-    "s", "0", "track stdin");
-static KNOB<size_t> g_opt_fs(KNOB_MODE_WRITEONCE, "pintool",
-    "f", "0", "tracking file name");
-static KNOB<size_t> g_opt_net(KNOB_MODE_WRITEONCE, "pintool",
-    "n", "0", "track net");
-static KNOB<std::string> g_opt_input(KNOB_MODE_WRITEONCE, "pintool",
-    "i", "", "input");
-static KNOB<string> g_opt_outdir(KNOB_MODE_WRITEONCE, "pintool",
-    "o", "", "output directory");
-static KNOB<string> g_opt_bitmap(KNOB_MODE_WRITEONCE, "pintool",
-    "b", "", "bitmap file");
-static KNOB<int> g_opt_linearization(KNOB_MODE_WRITEONCE, "pintool",
-    "l", "0", "turn on linearization");
+static KNOB<size_t> g_opt_stdin(KNOB_MODE_WRITEONCE, "pintool", "s", "0",
+                                "track stdin");
+static KNOB<size_t> g_opt_fs(KNOB_MODE_WRITEONCE, "pintool", "f", "0",
+                             "tracking file name");
+static KNOB<size_t> g_opt_net(KNOB_MODE_WRITEONCE, "pintool", "n", "0",
+                              "track net");
+static KNOB<std::string> g_opt_input(KNOB_MODE_WRITEONCE, "pintool", "i", "",
+                                     "input");
+static KNOB<string> g_opt_outdir(KNOB_MODE_WRITEONCE, "pintool", "o", "",
+                                 "output directory");
+static KNOB<string> g_opt_bitmap(KNOB_MODE_WRITEONCE, "pintool", "b", "",
+                                 "bitmap file");
+static KNOB<int> g_opt_linearization(KNOB_MODE_WRITEONCE, "pintool", "l", "0",
+                                     "turn on linearization");
 
 namespace {
 
@@ -77,10 +77,8 @@ multiple_opt:
   return false;
 }
 
-void initializeGlobalContext(
-    const std::string input,
-    const std::string out_dir,
-    const std::string bitmap) {
+void initializeGlobalContext(const std::string input, const std::string out_dir,
+                             const std::string bitmap) {
   g_solver = new Solver(input, out_dir, bitmap);
 
   if (g_opt_linearization.Value())
@@ -91,7 +89,7 @@ void initializeGlobalContext(
 
 } // anonymous namespace
 
-int main(int argc, char** argv) {
+int main(int argc, char **argv) {
   PIN_InitSymbols();
 
   if (PIN_Init(argc, argv))
@@ -100,16 +98,11 @@ int main(int argc, char** argv) {
   if (!checkOpt())
     goto err;
 
-  hookSyscalls(
-        g_opt_stdin.Value() != 0,
-        g_opt_fs.Value() != 0,
-        g_opt_net.Value() != 0,
-        g_opt_input.Value());
+  hookSyscalls(g_opt_stdin.Value() != 0, g_opt_fs.Value() != 0,
+               g_opt_net.Value() != 0, g_opt_input.Value());
 
-  initializeGlobalContext(
-      g_opt_input.Value(),
-      g_opt_outdir.Value(),
-      g_opt_bitmap.Value());
+  initializeGlobalContext(g_opt_input.Value(), g_opt_outdir.Value(),
+                          g_opt_bitmap.Value());
   initializeQsym();
   PIN_StartProgram();
 

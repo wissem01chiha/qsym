@@ -1,5 +1,3 @@
 #include "set.h"
 
-int main() {
-  GET_FLAG(setp);
-}
+int main() { GET_FLAG(setp); }

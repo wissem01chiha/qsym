@@ -1,20 +1,20 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-void ck_fread(void* ptr, size_t size, size_t nitems, FILE *stream) {
+void ck_fread(void *ptr, size_t size, size_t nitems, FILE *stream) {
   if (fread(ptr, size, nitems, stream) != nitems) {
     printf("[-] Failed to read\n");
     exit(-1);
   }
 }
 
-int main(int argc, char** argv) {
+int main(int argc, char **argv) {
   if (argc < 2) {
     printf("Usage: %s [input]\n", argv[0]);
     exit(-1);
   }
 
-  FILE* fp = fopen(argv[1], "rb");
+  FILE *fp = fopen(argv[1], "rb");
 
   if (fp == NULL) {
     printf("[-] Failed to open\n");
@@ -45,7 +45,7 @@ int main(int argc, char** argv) {
       // Challenge for fuzzing, again
       if ((x ^ y) == 0xbadf00d) {
         printf("Step 3 passed\n");
-        ((void(*)())0)();
+        ((void (*)())0)();
       }
     }
   }

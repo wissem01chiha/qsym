@@ -4,14 +4,13 @@
 int main() {
   int n;
   read(0, &n, sizeof(n));
-  __asm__ goto(
-      "dec %0\n"
-      "jo %l1\n"
-      "jmp %l2\n"
-      :
-      : "r"(n)
-      :
-      : good, bad);
+  __asm__ goto("dec %0\n"
+               "jo %l1\n"
+               "jmp %l2\n"
+               :
+               : "r"(n)
+               :
+               : good, bad);
 good:
   good();
   return 0;

@@ -7,12 +7,12 @@ int main() {
 
   // eax != r --> eax = r
   __asm__("mov %1, %%eax\n"
-      "not %%eax\n" // never same
-      "cmpxchg %%ebx, %0\n"
-      "mov %%eax, %0\n"
-      : "=r"(v)
-      : "r"(a)
-      : "eax", "ebx");
+          "not %%eax\n" // never same
+          "cmpxchg %%ebx, %0\n"
+          "mov %%eax, %0\n"
+          : "=r"(v)
+          : "r"(a)
+          : "eax", "ebx");
 
   if (v == 0xdeadbeef)
     good();

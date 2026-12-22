@@ -1,9 +1,8 @@
+#include "common.h"
 #include <stdio.h>
 #include <unistd.h>
-#include "common.h"
 
-int main(void)
-{
+int main(void) {
   unsigned int a, b;
   read(0, &a, sizeof(a));
   read(0, &b, sizeof(b));

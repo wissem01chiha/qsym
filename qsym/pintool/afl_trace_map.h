@@ -2,7 +2,7 @@
 #define __AFL_TRACE_MAP_H__
 
 #define FFL(_b) (0xffULL << ((_b) << 3))
-#define FF(_b)  (0xff << ((_b) << 3))
+#define FF(_b) (0xff << ((_b) << 3))
 
 #include <cstring>
 #include <fstream>

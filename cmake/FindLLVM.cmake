@@ -32,52 +32,72 @@
 # We also want an user-specified LLVM_ROOT_DIR to take precedence over the
 # system default locations such as /usr/local/bin. Executing find_program()
 # multiples times is the approach recommended in the docs.
-set(llvm_config_names llvm-config-23 llvm-config-22
-                      llvm-config-21.1 llvm-config211 llvm-config-21
-                      llvm-config-20.1 llvm-config201 llvm-config-20
-                      llvm-config-19.1 llvm-config191 llvm-config-19
-                      llvm-config-18.1 llvm-config181 llvm-config-18
-                      llvm-config)
-find_program(LLVM_CONFIG
+set(llvm_config_names
+    llvm-config-23
+    llvm-config-22
+    llvm-config-21.1
+    llvm-config211
+    llvm-config-21
+    llvm-config-20.1
+    llvm-config201
+    llvm-config-20
+    llvm-config-19.1
+    llvm-config191
+    llvm-config-19
+    llvm-config-18.1
+    llvm-config181
+    llvm-config-18
+    llvm-config)
+find_program(
+    LLVM_CONFIG
     NAMES ${llvm_config_names}
-    PATHS ${LLVM_ROOT_DIR}/bin NO_DEFAULT_PATH
+    PATHS ${LLVM_ROOT_DIR}/bin
+    NO_DEFAULT_PATH
     DOC "Path to llvm-config tool.")
 find_program(LLVM_CONFIG NAMES ${llvm_config_names})
 if(APPLE)
     # extra fallbacks for MacPorts & Homebrew
-    find_program(LLVM_CONFIG
+    find_program(
+        LLVM_CONFIG
         NAMES ${llvm_config_names}
         PATHS /opt/local/libexec/llvm-23/bin
-              /opt/local/libexec/llvm-22/bin /opt/local/libexec/llvm-21/bin
-              /opt/local/libexec/llvm-20/bin /opt/local/libexec/llvm-19/bin
-              /opt/local/libexec/llvm-18/bin /opt/local/libexec/llvm/bin
+              /opt/local/libexec/llvm-22/bin
+              /opt/local/libexec/llvm-21/bin
+              /opt/local/libexec/llvm-20/bin
+              /opt/local/libexec/llvm-19/bin
+              /opt/local/libexec/llvm-18/bin
+              /opt/local/libexec/llvm/bin
               /usr/local/opt/llvm@23/bin
-              /usr/local/opt/llvm@22/bin /usr/local/opt/llvm@21/bin
-              /usr/local/opt/llvm@20/bin /usr/local/opt/llvm@19/bin
-              /usr/local/opt/llvm@18/bin /usr/local/opt/llvm/bin
+              /usr/local/opt/llvm@22/bin
+              /usr/local/opt/llvm@21/bin
+              /usr/local/opt/llvm@20/bin
+              /usr/local/opt/llvm@19/bin
+              /usr/local/opt/llvm@18/bin
+              /usr/local/opt/llvm/bin
         NO_DEFAULT_PATH)
 endif()
 
 # Prints a warning/failure message depending on the required/quiet flags. Copied
 # from FindPackageHandleStandardArgs.cmake because it doesn't seem to be exposed.
 macro(_LLVM_FAIL _msg)
-  if(LLVM_FIND_REQUIRED)
-    message(FATAL_ERROR "${_msg}")
-  else()
-    if(NOT LLVM_FIND_QUIETLY)
-      message(WARNING "${_msg}")
+    if(LLVM_FIND_REQUIRED)
+        message(FATAL_ERROR "${_msg}")
+    else()
+        if(NOT LLVM_FIND_QUIETLY)
+            message(WARNING "${_msg}")
+        endif()
     endif()
-  endif()
 endmacro()
-
 
 if(NOT LLVM_CONFIG)
     if(NOT LLVM_FIND_QUIETLY)
-        _LLVM_FAIL("No LLVM installation (>= ${LLVM_FIND_VERSION}) found. Try manually setting the 'LLVM_ROOT_DIR' or 'LLVM_CONFIG' variables.")
+        _llvm_fail(
+            "No LLVM installation (>= ${LLVM_FIND_VERSION}) found. Try manually setting the 'LLVM_ROOT_DIR' or 'LLVM_CONFIG' variables."
+        )
     endif()
 else()
     macro(llvm_set var flag)
-       if(LLVM_FIND_QUIETLY)
+        if(LLVM_FIND_QUIETLY)
             set(_quiet_arg ERROR_QUIET)
         endif()
         if(DEFINED LLVM_IS_SHARED)
@@ -92,11 +112,11 @@ else()
             COMMAND ${LLVM_CONFIG} ${_sharedstatic} --${flag}
             RESULT_VARIABLE result_code
             OUTPUT_VARIABLE LLVM_${var}
-            OUTPUT_STRIP_TRAILING_WHITESPACE
-            ${_quiet_arg}
-        )
+            OUTPUT_STRIP_TRAILING_WHITESPACE ${_quiet_arg})
         if(result_code)
-            _LLVM_FAIL("Failed to execute llvm-config ('${LLVM_CONFIG}', result code: '${result_code})'")
+            _llvm_fail(
+                "Failed to execute llvm-config ('${LLVM_CONFIG}', result code: '${result_code})'"
+            )
         else()
             if(${ARGV2})
                 file(TO_CMAKE_PATH "${LLVM_${var}}" LLVM_${var})
@@ -104,10 +124,10 @@ else()
         endif()
     endmacro()
     macro(llvm_set_libs var flag components)
-       if(LLVM_FIND_QUIETLY)
+        if(LLVM_FIND_QUIETLY)
             set(_quiet_arg ERROR_QUIET)
         endif()
-        if (LLVM_IS_SHARED)
+        if(LLVM_IS_SHARED)
             set(_sharedstatic "--link-shared")
         else()
             set(_sharedstatic "--link-static")
@@ -117,18 +137,18 @@ else()
             COMMAND ${LLVM_CONFIG} ${_sharedstatic} --${flag} ${components}
             RESULT_VARIABLE result_code
             OUTPUT_VARIABLE tmplibs
-            OUTPUT_STRIP_TRAILING_WHITESPACE
-            ${_quiet_arg}
-        )
+            OUTPUT_STRIP_TRAILING_WHITESPACE ${_quiet_arg})
         if(result_code)
-            _LLVM_FAIL("Failed to execute llvm-config ('${LLVM_CONFIG}', result code: '${result_code})'")
-        else()        
+            _llvm_fail(
+                "Failed to execute llvm-config ('${LLVM_CONFIG}', result code: '${result_code})'"
+            )
+        else()
             file(TO_CMAKE_PATH "${tmplibs}" tmplibs)
             string(REGEX MATCHALL "${pattern}[^ ]+" LLVM_${var} ${tmplibs})
         endif()
     endmacro()
 
-    if (NOT DEFINED LLVM_IS_SHARED)
+    if(NOT DEFINED LLVM_IS_SHARED)
         llvm_set(SHARED_MODE shared-mode)
         if(LLVM_SHARED_MODE STREQUAL "shared")
             set(LLVM_IS_SHARED ON)
@@ -145,9 +165,12 @@ else()
     llvm_set(HOST_TARGET host-target)
 
     # The LLVM version string _may_ contain a git/svn suffix, so match only the x.y.z part
-    string(REGEX MATCH "^[0-9]+[.][0-9]+[.][0-9]+" LLVM_VERSION_BASE_STRING "${LLVM_VERSION_STRING}")
-    string(REGEX REPLACE "([0-9]+).*" "\\1" LLVM_VERSION_MAJOR "${LLVM_VERSION_STRING}" )
-    string(REGEX REPLACE "[0-9]+\\.([0-9]+).*[A-Za-z]*" "\\1" LLVM_VERSION_MINOR "${LLVM_VERSION_STRING}" )
+    string(REGEX MATCH "^[0-9]+[.][0-9]+[.][0-9]+" LLVM_VERSION_BASE_STRING
+                 "${LLVM_VERSION_STRING}")
+    string(REGEX REPLACE "([0-9]+).*" "\\1" LLVM_VERSION_MAJOR
+                         "${LLVM_VERSION_STRING}")
+    string(REGEX REPLACE "[0-9]+\\.([0-9]+).*[A-Za-z]*" "\\1"
+                         LLVM_VERSION_MINOR "${LLVM_VERSION_STRING}")
 
     llvm_set(LDFLAGS ldflags)
     llvm_set(SYSTEM_LIBS system-libs)
@@ -161,25 +184,31 @@ else()
     # LLVM bug: llvm-config --libs tablegen returns -lLLVM-3.8.0
     # but code for it is not in shared library
     if("${LLVM_FIND_COMPONENTS}" MATCHES "tablegen")
-        if (NOT "${LLVM_LIBRARIES}" MATCHES "LLVMTableGen")
+        if(NOT "${LLVM_LIBRARIES}" MATCHES "LLVMTableGen")
             set(LLVM_LIBRARIES "${LLVM_LIBRARIES};-lLLVMTableGen")
         endif()
     endif()
 
     llvm_set(CMAKEDIR cmakedir)
     llvm_set(TARGETS_TO_BUILD targets-built)
-    string(REGEX MATCHALL "${pattern}[^ ]+" LLVM_TARGETS_TO_BUILD ${LLVM_TARGETS_TO_BUILD})
+    string(REGEX MATCHALL "${pattern}[^ ]+" LLVM_TARGETS_TO_BUILD
+                 ${LLVM_TARGETS_TO_BUILD})
 
     # Parse LLVM_NATIVE_ARCH manually from LLVMConfig.cmake; including it leads to issues like
     # https://github.com/ldc-developers/ldc/issues/3079.
-    file(STRINGS "${LLVM_CMAKEDIR}/LLVMConfig.cmake" LLVM_NATIVE_ARCH LIMIT_COUNT 1 REGEX "^set\\(LLVM_NATIVE_ARCH (.+)\\)$")
-    string(REGEX MATCH "set\\(LLVM_NATIVE_ARCH (.+)\\)" LLVM_NATIVE_ARCH "${LLVM_NATIVE_ARCH}")
+    file(
+        STRINGS "${LLVM_CMAKEDIR}/LLVMConfig.cmake" LLVM_NATIVE_ARCH
+        LIMIT_COUNT 1
+        REGEX "^set\\(LLVM_NATIVE_ARCH (.+)\\)$")
+    string(REGEX MATCH "set\\(LLVM_NATIVE_ARCH (.+)\\)" LLVM_NATIVE_ARCH
+                 "${LLVM_NATIVE_ARCH}")
     set(LLVM_NATIVE_ARCH ${CMAKE_MATCH_1})
     message(STATUS "LLVM_NATIVE_ARCH: ${LLVM_NATIVE_ARCH}")
 
     # On CMake builds of LLVM, the output of llvm-config --cxxflags does not
     # include -fno-rtti, leading to linker errors. Be sure to add it.
-    if(NOT MSVC AND (CMAKE_COMPILER_IS_GNUCXX OR (${CMAKE_CXX_COMPILER_ID} STREQUAL "Clang")))
+    if(NOT MSVC AND (CMAKE_COMPILER_IS_GNUCXX OR (${CMAKE_CXX_COMPILER_ID}
+                                                  STREQUAL "Clang")))
         if(NOT ${LLVM_CXXFLAGS} MATCHES "-fno-rtti")
             set(LLVM_CXXFLAGS "${LLVM_CXXFLAGS} -fno-rtti")
         endif()
@@ -187,21 +216,26 @@ else()
 
     # Remove some clang-specific flags for gcc.
     if(CMAKE_COMPILER_IS_GNUCXX)
-        string(REPLACE "-Wcovered-switch-default " "" LLVM_CXXFLAGS ${LLVM_CXXFLAGS})
+        string(REPLACE "-Wcovered-switch-default " "" LLVM_CXXFLAGS
+                       ${LLVM_CXXFLAGS})
         string(REPLACE "-Wstring-conversion " "" LLVM_CXXFLAGS ${LLVM_CXXFLAGS})
         string(REPLACE "-fcolor-diagnostics " "" LLVM_CXXFLAGS ${LLVM_CXXFLAGS})
         # this requires more recent gcc versions (not supported by 4.9)
-        string(REPLACE "-Werror=unguarded-availability-new " "" LLVM_CXXFLAGS ${LLVM_CXXFLAGS})
+        string(REPLACE "-Werror=unguarded-availability-new " "" LLVM_CXXFLAGS
+                       ${LLVM_CXXFLAGS})
     endif()
 
     # Remove gcc-specific flags for clang.
     if(${CMAKE_CXX_COMPILER_ID} MATCHES "Clang")
-        string(REPLACE "-Wno-maybe-uninitialized " "" LLVM_CXXFLAGS ${LLVM_CXXFLAGS})
+        string(REPLACE "-Wno-maybe-uninitialized " "" LLVM_CXXFLAGS
+                       ${LLVM_CXXFLAGS})
     endif()
 
     if(LLVM_FIND_VERSION)
         if(LLVM_VERSION_STRING VERSION_LESS LLVM_FIND_VERSION)
-            _LLVM_FAIL("Unsupported LLVM version ${LLVM_VERSION_STRING} found (${LLVM_CONFIG}). At least version ${LLVM_FIND_VERSION} is required. You can also set variables 'LLVM_ROOT_DIR' or 'LLVM_CONFIG' to use a different LLVM installation.")
+            _llvm_fail(
+                "Unsupported LLVM version ${LLVM_VERSION_STRING} found (${LLVM_CONFIG}). At least version ${LLVM_FIND_VERSION} is required. You can also set variables 'LLVM_ROOT_DIR' or 'LLVM_CONFIG' to use a different LLVM installation."
+            )
         endif()
     endif()
 endif()
@@ -209,6 +243,7 @@ endif()
 # Use the default CMake facilities for handling QUIET/REQUIRED.
 include(FindPackageHandleStandardArgs)
 
-find_package_handle_standard_args(LLVM
+find_package_handle_standard_args(
+    LLVM
     REQUIRED_VARS LLVM_ROOT_DIR
     VERSION_VAR LLVM_VERSION_STRING)

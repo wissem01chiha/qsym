@@ -1,6 +1,6 @@
 #include "common.h"
-#include <unistd.h>
 #include <string.h>
+#include <unistd.h>
 
 int cgc_atoi(char *s) {
   if (s == NULL) {
@@ -11,10 +11,10 @@ int cgc_atoi(char *s) {
   int num_digits = 0;
   int number = 0;
 
-  while(*s != '\0')
-  {
-    if ((*s == '-') && (num_digits==0)) {
-      negative = 1;                                                                                                                                                                                                s++;
+  while (*s != '\0') {
+    if ((*s == '-') && (num_digits == 0)) {
+      negative = 1;
+      s++;
       continue;
     }
     if (*s < '0' || *s > '9') {

@@ -7,11 +7,11 @@ int main() {
   v = 0;
 
   __asm__("mov $0, %%eax\n"
-      "xchg %%eax, %1\n"
-      "mov %%eax, %0\n"
-      : "=r"(v)
-      : "m"(a)
-      : "eax");
+          "xchg %%eax, %1\n"
+          "mov %%eax, %0\n"
+          : "=r"(v)
+          : "m"(a)
+          : "eax");
 
   if (v == 0xdeadbeef)
     good();

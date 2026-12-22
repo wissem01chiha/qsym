@@ -1,12 +1,12 @@
 #ifndef QSYM_EXPR_H_
 #define QSYM_EXPR_H_
 
-#include <iostream>
 #include <iomanip>
+#include <iostream>
 #include <map>
-#include <unordered_set>
 #include <set>
 #include <sstream>
+#include <unordered_set>
 #include <vector>
 
 #include <z3++.h>
@@ -23,19 +23,19 @@ extern z3::context g_z3_context;
 const INT32 kMaxDepth = 100;
 
 enum Kind {
-  Bool, // 0
+  Bool,     // 0
   Constant, // 1
-  Read, // 2
-  Concat, // 3
-  Extract, // 4
+  Read,     // 2
+  Concat,   // 3
+  Extract,  // 4
 
   ZExt, // 5
   SExt, // 6
 
   // Arithmetic
-  Add, // 7
-  Sub, // 8
-  Mul, // 9
+  Add,  // 7
+  Sub,  // 8
+  Mul,  // 9
   UDiv, // 10
   SDiv, // 11
   URem, // 12
@@ -43,28 +43,28 @@ enum Kind {
   Neg,  // 14
 
   // Bit
-  Not, // 15
-  And, // 16
-  Or, // 17
-  Xor, // 18
-  Shl, // 19
+  Not,  // 15
+  And,  // 16
+  Or,   // 17
+  Xor,  // 18
+  Shl,  // 19
   LShr, // 20
   AShr, // 21
 
   // Compare
-  Equal, // 22
+  Equal,    // 22
   Distinct, // 23
-  Ult, // 24
-  Ule, // 25
-  Ugt, // 26
-  Uge, // 27
-  Slt, // 28
-  Sle, // 29
-  Sgt, // 30
-  Sge, // 31
+  Ult,      // 24
+  Ule,      // 25
+  Ugt,      // 26
+  Uge,      // 27
+  Slt,      // 28
+  Sle,      // 29
+  Sgt,      // 30
+  Sge,      // 31
 
   // Logical
-  LOr, // 32
+  LOr,  // 32
   LAnd, // 33
   LNot, // 34
 
@@ -82,8 +82,8 @@ Kind negateKind(Kind kind);
 bool isNegatableKind(Kind kind);
 
 // forward declaration
-#define DECLARE_EXPR(cls) \
-  class cls; \
+#define DECLARE_EXPR(cls)                                                      \
+  class cls;                                                                   \
   typedef std::shared_ptr<cls> glue(cls, Ref);
 
 DECLARE_EXPR(Expr);
@@ -94,16 +94,14 @@ DECLARE_EXPR(BoolExpr);
 typedef std::weak_ptr<Expr> WeakExprRef;
 typedef std::vector<WeakExprRef> WeakExprRefVectorTy;
 
-template <class T>
-inline std::shared_ptr<T> castAs(ExprRef e) {
+template <class T> inline std::shared_ptr<T> castAs(ExprRef e) {
   if (T::classOf(*e))
     return static_pointer_cast<T>(e);
   else
     return NULL;
 }
 
-template <class T>
-inline std::shared_ptr<T> castAsNonNull(ExprRef e) {
+template <class T> inline std::shared_ptr<T> castAsNonNull(ExprRef e) {
   assert(T::classOf(*e));
   return static_pointer_cast<T>(e);
 }
@@ -114,225 +112,197 @@ class IndexSearchTree;
 typedef std::set<INT32> DepSet;
 
 class Expr : public DependencyNode {
-  public:
-    Expr(Kind kind, UINT32 bits);
-    virtual ~Expr();
-    Expr(const Expr& that) = delete;
+public:
+  Expr(Kind kind, UINT32 bits);
+  virtual ~Expr();
+  Expr(const Expr &that) = delete;
 
-    XXH32_hash_t hash();
+  XXH32_hash_t hash();
 
-    Kind kind() const {
-      return kind_;
-    }
+  Kind kind() const { return kind_; }
 
-    UINT32 bits() const {
-      return bits_;
-    }
+  UINT32 bits() const { return bits_; }
 
-    UINT32 bytes() const {
-      // utility function to convert from bits to bytes
-      assert(bits() % CHAR_BIT == 0);
-      return bits() / CHAR_BIT;
-    }
+  UINT32 bytes() const {
+    // utility function to convert from bits to bytes
+    assert(bits() % CHAR_BIT == 0);
+    return bits() / CHAR_BIT;
+  }
 
-    inline ExprRef getChild(UINT32 index) const {
-      return children_[index];
-    }
+  inline ExprRef getChild(UINT32 index) const { return children_[index]; }
 
-    inline INT32 num_children() const {
-      return children_.size();
-    }
+  inline INT32 num_children() const { return children_.size(); }
 
-    inline ExprRef getFirstChild() const {
-      return getChild(0);
-    }
+  inline ExprRef getFirstChild() const { return getChild(0); }
 
-    inline ExprRef getSecondChild() const {
-      return getChild(1);
-    }
+  inline ExprRef getSecondChild() const { return getChild(1); }
 
-    inline ExprRef getLeft() const {
-      return getFirstChild();
-    }
+  inline ExprRef getLeft() const { return getFirstChild(); }
 
-    inline ExprRef getRight() const {
-      return getSecondChild();
-    }
+  inline ExprRef getRight() const { return getSecondChild(); }
 
-    INT32 depth();
+  INT32 depth();
 
-    bool isConcrete() const {
-      return isConcrete_;
-    }
+  bool isConcrete() const { return isConcrete_; }
 
-    bool isConstant() const {
-      return kind_ == Constant;
-    }
+  bool isConstant() const { return kind_ == Constant; }
 
-    bool isBool() const {
-      return kind_ == Bool;
-    }
+  bool isBool() const { return kind_ == Bool; }
 
-    bool isZero() const;
-    bool isAllOnes() const;
-    bool isOne() const;
+  bool isZero() const;
+  bool isAllOnes() const;
+  bool isOne() const;
 
-    DepSet& getDeps() {
-      if (deps_ == NULL) {
-        deps_ = new DepSet();
-        DepSet& deps = *deps_;
-        for (INT32 i = 0; i < num_children(); i++) {
-          DepSet& other = getChild(i)->getDeps();
-          deps.insert(other.begin(), other.end());
-        }
-      }
-      return *deps_;
-    }
-
-    DependencySet computeDependencies() override;
-
-    UINT32 countLeadingZeros() {
-      if (leading_zeros_ == (UINT32)-1)
-        leading_zeros_ = _countLeadingZeros();
-      return leading_zeros_;
-    }
-    virtual UINT32 _countLeadingZeros() const { return 0; }
-    virtual void print(ostream& os=std::cerr, UINT depth=0) const;
-    void printConstraints();
-    std::string toString() const;
-    void simplify();
-
-    z3::expr& toZ3Expr(bool verbose=false) {
-      if (expr_ == NULL) {
-        z3::expr z3_expr = toZ3ExprRecursively(verbose);
-        expr_ = new z3::expr(z3_expr);
-      }
-      return *expr_;
-    }
-
-    friend bool equalMetadata(const Expr& l, const Expr& r) {
-      return (const_cast<Expr&>(l).hash() == const_cast<Expr&>(r).hash()
-          && l.kind_ == r.kind_
-          && l.num_children() == r.num_children()
-          && l.bits_ == r.bits_
-          && l.equalAux(r));
-    }
-
-    friend bool equalShallowly(const Expr& l, const Expr& r) {
-      // Check equality only in 1 depth if not return false
-      if (!equalMetadata(l, r))
-        return false;
-
-      // If one of childrens is different, then false
-      for (INT32 i = 0; i < l.num_children(); i++) {
-        if (l.children_[i] != r.children_[i])
-          return false;
-      }
-      return true;
-    }
-
-    friend bool operator==(const Expr& l, const Expr& r) {
-      // 1. if metadata are different -> different
-      if (!equalMetadata(l, r))
-        return false;
-
-      // 2. if metadata of children are different -> different
-      for (INT32 i = 0; i < l.num_children(); i++) {
-        if (!equalMetadata(*l.children_[i], *r.children_[i]))
-          return false;
-      }
-
-      // 3. if all childrens are same --> same
-      for (INT32 i = 0; i < l.num_children(); i++) {
-        if (l.children_[i] != r.children_[i]
-            && *l.children_[i] != *r.children_[i])
-          return false;
-      }
-      return true;
-    }
-
-    friend bool operator!=(const Expr& l, const Expr& r) {
-      return !(l == r);
-    }
-
-    inline void addChild(ExprRef e) {
-      children_.push_back(e);
-      if (!e->isConcrete())
-        isConcrete_ = false;
-    }
-    inline void addUse(WeakExprRef e) { uses_.push_back(e); }
-
-    void addConstraint(Kind kind, llvm::APInt rhs, llvm::APInt adjustment);
-    RangeSet* getRangeSet(bool is_unsigned) const { return range_sets[is_unsigned]; }
-    void setRangeSet(bool is_unsigned, RangeSet* rs) { range_sets[is_unsigned] = rs; }
-    RangeSet* getSignedRangeSet() const { return getRangeSet(false); }
-    RangeSet* getUnsignedRangeSet() const { return getRangeSet(true); }
-
-    void concretize() {
-      if (!isConcrete()) {
-        isConcrete_ = true;
-        for (auto it = uses_.begin(); it != uses_.end(); it++) {
-          WeakExprRef& ref = *it;
-          if (ref.expired())
-            continue;
-          ref.lock()->tryConcretize();
-        }
-      }
-    }
-
-    void tryConcretize() {
-      if (isConcrete())
-        return;
-
+  DepSet &getDeps() {
+    if (deps_ == NULL) {
+      deps_ = new DepSet();
+      DepSet &deps = *deps_;
       for (INT32 i = 0; i < num_children(); i++) {
-        ExprRef e = getChild(i);
-        if (!e->isConcrete())
-          return;
+        DepSet &other = getChild(i)->getDeps();
+        deps.insert(other.begin(), other.end());
       }
-
-      concretize();
     }
+    return *deps_;
+  }
 
-    ExprRef evaluate();
+  DependencySet computeDependencies() override;
 
-  protected:
-    Kind kind_;
-    UINT32 bits_;
-    std::vector< ExprRef > children_;
-    z3::context& context_;
-    z3::expr *expr_;
-    XXH32_hash_t* hash_;
-    RangeSet *range_sets[2];
+  UINT32 countLeadingZeros() {
+    if (leading_zeros_ == (UINT32)-1)
+      leading_zeros_ = _countLeadingZeros();
+    return leading_zeros_;
+  }
+  virtual UINT32 _countLeadingZeros() const { return 0; }
+  virtual void print(ostream &os = std::cerr, UINT depth = 0) const;
+  void printConstraints();
+  std::string toString() const;
+  void simplify();
 
-    // concretization
-    bool isConcrete_;
+  z3::expr &toZ3Expr(bool verbose = false) {
+    if (expr_ == NULL) {
+      z3::expr z3_expr = toZ3ExprRecursively(verbose);
+      expr_ = new z3::expr(z3_expr);
+    }
+    return *expr_;
+  }
 
-    INT32 depth_;
-    DepSet* deps_;
-    WeakExprRefVectorTy uses_;
-    UINT32 leading_zeros_;
-    ExprRef evaluation_;
+  friend bool equalMetadata(const Expr &l, const Expr &r) {
+    return (const_cast<Expr &>(l).hash() == const_cast<Expr &>(r).hash() &&
+            l.kind_ == r.kind_ && l.num_children() == r.num_children() &&
+            l.bits_ == r.bits_ && l.equalAux(r));
+  }
 
-    void printChildren(ostream& os, bool start, UINT depth) const;
-
-    virtual bool printAux(ostream& os) const {
+  friend bool equalShallowly(const Expr &l, const Expr &r) {
+    // Check equality only in 1 depth if not return false
+    if (!equalMetadata(l, r))
       return false;
+
+    // If one of childrens is different, then false
+    for (INT32 i = 0; i < l.num_children(); i++) {
+      if (l.children_[i] != r.children_[i])
+        return false;
+    }
+    return true;
+  }
+
+  friend bool operator==(const Expr &l, const Expr &r) {
+    // 1. if metadata are different -> different
+    if (!equalMetadata(l, r))
+      return false;
+
+    // 2. if metadata of children are different -> different
+    for (INT32 i = 0; i < l.num_children(); i++) {
+      if (!equalMetadata(*l.children_[i], *r.children_[i]))
+        return false;
     }
 
-    void addConstraint(RangeSet& rs,
-        Kind kind,
-        llvm::APInt& rhs,
-        llvm::APInt& adjustment);
-    void addConstraint(bool is_unsigned,
-        Kind kind,
-        llvm::APInt& rhs,
-        llvm::APInt& adjustment);
+    // 3. if all childrens are same --> same
+    for (INT32 i = 0; i < l.num_children(); i++) {
+      if (l.children_[i] != r.children_[i] &&
+          *l.children_[i] != *r.children_[i])
+        return false;
+    }
+    return true;
+  }
 
-    virtual std::string getName() const = 0;
-    virtual z3::expr toZ3ExprRecursively(bool verbose) = 0;
-    virtual void hashAux(XXH32_state_t* state) { return; }
-    virtual bool equalAux(const Expr& other) const { return true; }
-    virtual ExprRef evaluateImpl() = 0;
+  friend bool operator!=(const Expr &l, const Expr &r) { return !(l == r); }
+
+  inline void addChild(ExprRef e) {
+    children_.push_back(e);
+    if (!e->isConcrete())
+      isConcrete_ = false;
+  }
+  inline void addUse(WeakExprRef e) { uses_.push_back(e); }
+
+  void addConstraint(Kind kind, llvm::APInt rhs, llvm::APInt adjustment);
+  RangeSet *getRangeSet(bool is_unsigned) const {
+    return range_sets[is_unsigned];
+  }
+  void setRangeSet(bool is_unsigned, RangeSet *rs) {
+    range_sets[is_unsigned] = rs;
+  }
+  RangeSet *getSignedRangeSet() const { return getRangeSet(false); }
+  RangeSet *getUnsignedRangeSet() const { return getRangeSet(true); }
+
+  void concretize() {
+    if (!isConcrete()) {
+      isConcrete_ = true;
+      for (auto it = uses_.begin(); it != uses_.end(); it++) {
+        WeakExprRef &ref = *it;
+        if (ref.expired())
+          continue;
+        ref.lock()->tryConcretize();
+      }
+    }
+  }
+
+  void tryConcretize() {
+    if (isConcrete())
+      return;
+
+    for (INT32 i = 0; i < num_children(); i++) {
+      ExprRef e = getChild(i);
+      if (!e->isConcrete())
+        return;
+    }
+
+    concretize();
+  }
+
+  ExprRef evaluate();
+
+protected:
+  Kind kind_;
+  UINT32 bits_;
+  std::vector<ExprRef> children_;
+  z3::context &context_;
+  z3::expr *expr_;
+  XXH32_hash_t *hash_;
+  RangeSet *range_sets[2];
+
+  // concretization
+  bool isConcrete_;
+
+  INT32 depth_;
+  DepSet *deps_;
+  WeakExprRefVectorTy uses_;
+  UINT32 leading_zeros_;
+  ExprRef evaluation_;
+
+  void printChildren(ostream &os, bool start, UINT depth) const;
+
+  virtual bool printAux(ostream &os) const { return false; }
+
+  void addConstraint(RangeSet &rs, Kind kind, llvm::APInt &rhs,
+                     llvm::APInt &adjustment);
+  void addConstraint(bool is_unsigned, Kind kind, llvm::APInt &rhs,
+                     llvm::APInt &adjustment);
+
+  virtual std::string getName() const = 0;
+  virtual z3::expr toZ3ExprRecursively(bool verbose) = 0;
+  virtual void hashAux(XXH32_state_t *state) { return; }
+  virtual bool equalAux(const Expr &other) const { return true; }
+  virtual ExprRef evaluateImpl() = 0;
 
 }; // class Expr
 
@@ -343,41 +313,35 @@ struct ExprRefHash {
 };
 
 struct ExprRefEqual {
-  bool operator()(const ExprRef l,
-      const ExprRef r) const {
+  bool operator()(const ExprRef l, const ExprRef r) const {
     return l == r || equalShallowly(*l, *r);
   }
 };
 
 class ConstantExpr : public Expr {
 public:
-  ConstantExpr(ADDRINT value, UINT32 bits) :
-    Expr(Constant, bits),
-    value_(bits, value) {}
+  ConstantExpr(ADDRINT value, UINT32 bits)
+      : Expr(Constant, bits), value_(bits, value) {}
 
-  ConstantExpr(const llvm::APInt& value, UINT32 bits) :
-    Expr(Constant, bits),
-    value_(value) {}
+  ConstantExpr(const llvm::APInt &value, UINT32 bits)
+      : Expr(Constant, bits), value_(value) {}
 
   inline llvm::APInt value() const { return value_; }
   inline bool isZero() const { return value_ == 0; }
   inline bool isOne() const { return value_ == 1; }
   inline bool isAllOnes() const { return value_.isAllOnes(); }
-  static bool classOf(const Expr& e) { return e.kind() == Constant; }
+  static bool classOf(const Expr &e) { return e.kind() == Constant; }
   UINT32 getActiveBits() const { return value_.getActiveBits(); }
-  void print(ostream& os, UINT depth) const override;
+  void print(ostream &os, UINT depth) const override;
   UINT32 _countLeadingZeros() const override {
     return value_.countLeadingZeros();
   }
 
 protected:
-  std::string getName() const override {
-    return "Constant";
-  }
+  std::string getName() const override { return "Constant"; }
 
-  bool printAux(ostream& os) const override {
-    os << "value=0x" << value_.toString(16, false)
-      << ", bits=" << bits_;
+  bool printAux(ostream &os) const override {
+    os << "value=0x" << value_.toString(16, false) << ", bits=" << bits_;
     return true;
   }
 
@@ -388,14 +352,13 @@ protected:
       return context_.bv_val(value_.toString(10, false).c_str(), bits_);
   }
 
-  void hashAux(XXH32_state_t* state) override {
-    XXH32_update(state,
-        value_.getRawData(),
-        value_.getNumWords() * sizeof(uint64_t));
+  void hashAux(XXH32_state_t *state) override {
+    XXH32_update(state, value_.getRawData(),
+                 value_.getNumWords() * sizeof(uint64_t));
   }
 
-  bool equalAux(const Expr& other) const override {
-    const ConstantExpr& typed_other = static_cast<const ConstantExpr&>(other);
+  bool equalAux(const Expr &other) const override {
+    const ConstantExpr &typed_other = static_cast<const ConstantExpr &>(other);
     return value_ == typed_other.value();
   }
 
@@ -403,21 +366,18 @@ protected:
   llvm::APInt value_;
 };
 
-
 class NonConstantExpr : public Expr {
-  public:
-    using Expr::Expr;
-    static bool classOf(const Expr& e) { return !ConstantExpr::classOf(e); }
+public:
+  using Expr::Expr;
+  static bool classOf(const Expr &e) { return !ConstantExpr::classOf(e); }
 };
 
 class UnaryExpr : public NonConstantExpr {
 public:
-  UnaryExpr(Kind kind, ExprRef e, UINT32 bits)
-    : NonConstantExpr(kind, bits) {
-      addChild(e);
-    }
-  UnaryExpr(Kind kind, ExprRef e)
-    : UnaryExpr(kind, e, e->bits()) {}
+  UnaryExpr(Kind kind, ExprRef e, UINT32 bits) : NonConstantExpr(kind, bits) {
+    addChild(e);
+  }
+  UnaryExpr(Kind kind, ExprRef e) : UnaryExpr(kind, e, e->bits()) {}
 
   ExprRef expr() const { return getFirstChild(); }
 
@@ -427,57 +387,49 @@ protected:
 
 class BinaryExpr : public NonConstantExpr {
 public:
-  BinaryExpr(Kind kind, ExprRef l,
-      ExprRef r, UINT32 bits) :
-    NonConstantExpr(kind, bits) {
-      addChild(l);
-      addChild(r);
-      QSYM_ASSERT(l->bits() == r->bits());
-    }
+  BinaryExpr(Kind kind, ExprRef l, ExprRef r, UINT32 bits)
+      : NonConstantExpr(kind, bits) {
+    addChild(l);
+    addChild(r);
+    QSYM_ASSERT(l->bits() == r->bits());
+  }
 
-  BinaryExpr(Kind kind,
-      ExprRef l,
-      ExprRef r) :
-    BinaryExpr(kind, l, r, l->bits()) {}
+  BinaryExpr(Kind kind, ExprRef l, ExprRef r)
+      : BinaryExpr(kind, l, r, l->bits()) {}
 
-  void print(ostream& os, UINT depth, const char* op) const;
+  void print(ostream &os, UINT depth, const char *op) const;
+
 protected:
   ExprRef evaluateImpl() override;
 };
 
 class LinearBinaryExpr : public BinaryExpr {
-using BinaryExpr::BinaryExpr;
+  using BinaryExpr::BinaryExpr;
 };
 
 class NonLinearBinaryExpr : public BinaryExpr {
-using BinaryExpr::BinaryExpr;
+  using BinaryExpr::BinaryExpr;
 };
 
 class CompareExpr : public LinearBinaryExpr {
 public:
-  CompareExpr(Kind kind,
-      ExprRef l,
-      ExprRef r) :
-    LinearBinaryExpr(kind, l, r, 1) {
-      assert(l->bits() == r->bits());
-    }
+  CompareExpr(Kind kind, ExprRef l, ExprRef r)
+      : LinearBinaryExpr(kind, l, r, 1) {
+    assert(l->bits() == r->bits());
+  }
 };
 
 class BoolExpr : public NonConstantExpr {
 public:
-  BoolExpr(bool value) :
-    NonConstantExpr(Bool, 1),
-    value_(value) {}
+  BoolExpr(bool value) : NonConstantExpr(Bool, 1), value_(value) {}
 
   inline bool value() const { return value_; }
-  static bool classOf(const Expr& e) { return e.kind() == Bool; }
+  static bool classOf(const Expr &e) { return e.kind() == Bool; }
 
 protected:
-  std::string getName() const override {
-    return "Bool";
-  }
+  std::string getName() const override { return "Bool"; }
 
-  bool printAux(ostream& os) const override {
+  bool printAux(ostream &os) const override {
     os << "value=" << value_;
     return true;
   }
@@ -486,12 +438,12 @@ protected:
     return context_.bool_val(value_);
   }
 
-  void hashAux(XXH32_state_t* state) override {
+  void hashAux(XXH32_state_t *state) override {
     XXH32_update(state, &value_, sizeof(value_));
   }
 
-  bool equalAux(const Expr& other) const override {
-    const BoolExpr& typed_other = static_cast<const BoolExpr&>(other);
+  bool equalAux(const Expr &other) const override {
+    const BoolExpr &typed_other = static_cast<const BoolExpr &>(other);
     return value_ == typed_other.value();
   }
 
@@ -499,25 +451,21 @@ protected:
   bool value_;
 };
 
-
 class ReadExpr : public NonConstantExpr {
 public:
-  ReadExpr(UINT32 index)
-    : NonConstantExpr(Read, 8), index_(index) {
+  ReadExpr(UINT32 index) : NonConstantExpr(Read, 8), index_(index) {
     deps_ = new DepSet();
     deps_->insert(index);
     isConcrete_ = false;
   }
 
-  std::string getName() const override {
-    return "Read";
-  }
+  std::string getName() const override { return "Read"; }
 
   inline UINT32 index() const { return index_; }
-  static bool classOf(const Expr& e) { return e.kind() == Read; }
+  static bool classOf(const Expr &e) { return e.kind() == Read; }
 
 protected:
-  bool printAux(ostream& os) const override {
+  bool printAux(ostream &os) const override {
     os << "index=" << hexstr(index_);
     return true;
   }
@@ -528,12 +476,12 @@ protected:
     return context_.constant(symbol, sort);
   }
 
-  void hashAux(XXH32_state_t* state) override {
+  void hashAux(XXH32_state_t *state) override {
     XXH32_update(state, &index_, sizeof(index_));
   }
 
-  bool equalAux(const Expr& other) const override {
-    const ReadExpr& typed_other = static_cast<const ReadExpr&>(other);
+  bool equalAux(const Expr &other) const override {
+    const ReadExpr &typed_other = static_cast<const ReadExpr &>(other);
     return index_ == typed_other.index();
   }
 
@@ -544,18 +492,16 @@ protected:
 class ConcatExpr : public NonConstantExpr {
 public:
   ConcatExpr(ExprRef l, ExprRef r)
-    : NonConstantExpr(Concat, l->bits() + r->bits()) {
+      : NonConstantExpr(Concat, l->bits() + r->bits()) {
     addChild(l);
     addChild(r);
   }
 
-  void print(ostream& os, UINT depth) const override;
+  void print(ostream &os, UINT depth) const override;
 
-  std::string getName() const override {
-    return "Concat";
-  }
+  std::string getName() const override { return "Concat"; }
 
-  static bool classOf(const Expr& e) { return e.kind() == Concat; }
+  static bool classOf(const Expr &e) { return e.kind() == Concat; }
   UINT32 _countLeadingZeros() const override {
     UINT32 result = getChild(0)->countLeadingZeros();
     if (result == getChild(0)->bits())
@@ -566,7 +512,7 @@ public:
 protected:
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return z3::concat(children_[0]->toZ3Expr(verbose),
-        children_[1]->toZ3Expr(verbose));
+                      children_[1]->toZ3Expr(verbose));
   }
 
   ExprRef evaluateImpl() override;
@@ -575,20 +521,18 @@ protected:
 class ExtractExpr : public UnaryExpr {
 public:
   ExtractExpr(ExprRef e, UINT32 index, UINT32 bits)
-  : UnaryExpr(Extract, e, bits), index_(index) {
+      : UnaryExpr(Extract, e, bits), index_(index) {
     assert(bits + index <= e->bits());
   }
 
   UINT32 index() const { return index_; }
   ExprRef expr() const { return getFirstChild(); }
-  static bool classOf(const Expr& e) { return e.kind() == Extract; }
+  static bool classOf(const Expr &e) { return e.kind() == Extract; }
 
 protected:
-  std::string getName() const override {
-    return "Extract";
-  }
+  std::string getName() const override { return "Extract"; }
 
-  bool printAux(ostream& os) const override {
+  bool printAux(ostream &os) const override {
     os << "index=" << index_ << ", bits=" << bits_;
     return true;
   }
@@ -598,12 +542,12 @@ protected:
     return e.extract(index_ + bits_ - 1, index_);
   }
 
-  void hashAux(XXH32_state_t* state) override {
+  void hashAux(XXH32_state_t *state) override {
     XXH32_update(state, &index_, sizeof(index_));
   }
 
-  bool equalAux(const Expr& other) const override {
-    const ExtractExpr& typed_other = static_cast<const ExtractExpr&>(other);
+  bool equalAux(const Expr &other) const override {
+    const ExtractExpr &typed_other = static_cast<const ExtractExpr &>(other);
     return index_ == typed_other.index();
   }
 
@@ -617,21 +561,18 @@ public:
   using UnaryExpr::UnaryExpr;
 
   ExprRef expr() const { return getFirstChild(); }
-  static bool classOf(const Expr& e) {
+  static bool classOf(const Expr &e) {
     return e.kind() == ZExt || e.kind() == SExt;
   }
 };
 
 class ZExtExpr : public ExtExpr {
 public:
-  ZExtExpr(ExprRef e, UINT32 bits)
-    : ExtExpr(ZExt, e, bits) {}
+  ZExtExpr(ExprRef e, UINT32 bits) : ExtExpr(ZExt, e, bits) {}
 
-  std::string getName() const override {
-    return "ZExt";
-  }
+  std::string getName() const override { return "ZExt"; }
 
-  static bool classOf(const Expr& e) { return e.kind() == ZExt; }
+  static bool classOf(const Expr &e) { return e.kind() == ZExt; }
   UINT32 _countLeadingZeros() const override {
     return bits_ - getChild(0)->bits();
   }
@@ -642,7 +583,7 @@ protected:
     return z3::zext(e->toZ3Expr(verbose), bits_ - e->bits());
   }
 
-  bool printAux(ostream& os) const override {
+  bool printAux(ostream &os) const override {
     os << "bits=" << bits_;
     return true;
   }
@@ -652,17 +593,14 @@ protected:
 
 class SExtExpr : public ExtExpr {
 public:
-  SExtExpr(ExprRef e, UINT32 bits)
-    : ExtExpr(SExt, e, bits) {}
+  SExtExpr(ExprRef e, UINT32 bits) : ExtExpr(SExt, e, bits) {}
 
-  std::string getName() const override {
-    return "SExt";
-  }
+  std::string getName() const override { return "SExt"; }
 
-  static bool classOf(const Expr& e) { return e.kind() == SExt; }
+  static bool classOf(const Expr &e) { return e.kind() == SExt; }
 
 protected:
-  bool printAux(ostream& os) const override {
+  bool printAux(ostream &os) const override {
     os << "bits=" << bits_;
     return true;
   }
@@ -677,14 +615,11 @@ protected:
 
 class NotExpr : public UnaryExpr {
 public:
-  NotExpr(ExprRef e)
-    : UnaryExpr(Not, e) {}
-  static bool classOf(const Expr& e) { return e.kind() == Not; }
+  NotExpr(ExprRef e) : UnaryExpr(Not, e) {}
+  static bool classOf(const Expr &e) { return e.kind() == Not; }
 
 protected:
-  std::string getName() const override {
-    return "Not";
-  }
+  std::string getName() const override { return "Not"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     ExprRef e = getChild(0);
@@ -694,15 +629,12 @@ protected:
 
 class AndExpr : public NonLinearBinaryExpr {
 public:
-  AndExpr(ExprRef l, ExprRef h)
-    : NonLinearBinaryExpr(And, l, h) {}
+  AndExpr(ExprRef l, ExprRef h) : NonLinearBinaryExpr(And, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == And; }
+  static bool classOf(const Expr &e) { return e.kind() == And; }
 
 protected:
-  std::string getName() const override {
-    return "And";
-  }
+  std::string getName() const override { return "And"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return children_[0]->toZ3Expr(verbose) & children_[1]->toZ3Expr(verbose);
@@ -711,15 +643,12 @@ protected:
 
 class OrExpr : public NonLinearBinaryExpr {
 public:
-  OrExpr(ExprRef l, ExprRef h)
-    : NonLinearBinaryExpr(Or, l, h) {}
+  OrExpr(ExprRef l, ExprRef h) : NonLinearBinaryExpr(Or, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == Or; }
+  static bool classOf(const Expr &e) { return e.kind() == Or; }
 
 protected:
-  std::string getName() const override {
-    return "Or";
-  }
+  std::string getName() const override { return "Or"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return children_[0]->toZ3Expr(verbose) | children_[1]->toZ3Expr(verbose);
@@ -728,15 +657,12 @@ protected:
 
 class XorExpr : public NonLinearBinaryExpr {
 public:
-  XorExpr(ExprRef l, ExprRef h)
-    : NonLinearBinaryExpr(Xor, l, h) {}
+  XorExpr(ExprRef l, ExprRef h) : NonLinearBinaryExpr(Xor, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == Xor; }
+  static bool classOf(const Expr &e) { return e.kind() == Xor; }
 
 protected:
-  std::string getName() const override {
-    return "Xor";
-  }
+  std::string getName() const override { return "Xor"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return children_[0]->toZ3Expr(verbose) ^ children_[1]->toZ3Expr(verbose);
@@ -745,70 +671,58 @@ protected:
 
 class ShlExpr : public NonLinearBinaryExpr {
 public:
-  ShlExpr(ExprRef l, ExprRef r)
-    : NonLinearBinaryExpr(Shl, l, r) {}
+  ShlExpr(ExprRef l, ExprRef r) : NonLinearBinaryExpr(Shl, l, r) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == Shl; }
+  static bool classOf(const Expr &e) { return e.kind() == Shl; }
 
 protected:
-  std::string getName() const override {
-    return "Shl";
-  }
+  std::string getName() const override { return "Shl"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return z3::shl(children_[0]->toZ3Expr(verbose),
-        children_[1]->toZ3Expr(verbose));
+                   children_[1]->toZ3Expr(verbose));
   }
 };
 
 class LShrExpr : public NonLinearBinaryExpr {
 public:
-  LShrExpr(ExprRef l, ExprRef r)
-    : NonLinearBinaryExpr(LShr, l, r) {}
+  LShrExpr(ExprRef l, ExprRef r) : NonLinearBinaryExpr(LShr, l, r) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == LShr; }
+  static bool classOf(const Expr &e) { return e.kind() == LShr; }
 
 protected:
-  std::string getName() const override {
-    return "LShr";
-  }
+  std::string getName() const override { return "LShr"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return z3::lshr(children_[0]->toZ3Expr(verbose),
-        children_[1]->toZ3Expr(verbose));
+                    children_[1]->toZ3Expr(verbose));
   }
 };
 
 class AShrExpr : public NonLinearBinaryExpr {
 public:
-  AShrExpr(ExprRef l, ExprRef h)
-    : NonLinearBinaryExpr(AShr, l, h) {}
+  AShrExpr(ExprRef l, ExprRef h) : NonLinearBinaryExpr(AShr, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == AShr; }
+  static bool classOf(const Expr &e) { return e.kind() == AShr; }
 
 protected:
-  std::string getName() const override {
-    return "AShr";
-  }
+  std::string getName() const override { return "AShr"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return z3::ashr(children_[0]->toZ3Expr(verbose),
-        children_[1]->toZ3Expr(verbose));
+                    children_[1]->toZ3Expr(verbose));
   }
 };
 
 class AddExpr : public LinearBinaryExpr {
 public:
-  AddExpr(ExprRef l, ExprRef h)
-    : LinearBinaryExpr(Add, l, h) {}
+  AddExpr(ExprRef l, ExprRef h) : LinearBinaryExpr(Add, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == Add; }
-  void print(ostream& os, UINT depth) const override;
+  static bool classOf(const Expr &e) { return e.kind() == Add; }
+  void print(ostream &os, UINT depth) const override;
 
 protected:
-  std::string getName() const override {
-    return "Add";
-  }
+  std::string getName() const override { return "Add"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return children_[0]->toZ3Expr(verbose) + children_[1]->toZ3Expr(verbose);
@@ -817,35 +731,29 @@ protected:
 
 class SubExpr : public LinearBinaryExpr {
 public:
-  SubExpr(ExprRef l, ExprRef h)
-    : LinearBinaryExpr(Sub, l, h) {}
+  SubExpr(ExprRef l, ExprRef h) : LinearBinaryExpr(Sub, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == Sub; }
+  static bool classOf(const Expr &e) { return e.kind() == Sub; }
 
 protected:
-  std::string getName() const override {
-    return "Sub";
-  }
+  std::string getName() const override { return "Sub"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return children_[0]->toZ3Expr(verbose) - children_[1]->toZ3Expr(verbose);
   }
 
-  void print(ostream& os=std::cerr, UINT depth=0) const override;
+  void print(ostream &os = std::cerr, UINT depth = 0) const override;
 };
 
 class MulExpr : public NonLinearBinaryExpr {
 public:
-  MulExpr(ExprRef l, ExprRef h)
-    : NonLinearBinaryExpr(Mul, l, h) {}
+  MulExpr(ExprRef l, ExprRef h) : NonLinearBinaryExpr(Mul, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == Mul; }
-  void print(ostream& os, UINT depth) const override;
+  static bool classOf(const Expr &e) { return e.kind() == Mul; }
+  void print(ostream &os, UINT depth) const override;
 
 protected:
-  std::string getName() const override {
-    return "Mul";
-  }
+  std::string getName() const override { return "Mul"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return children_[0]->toZ3Expr(verbose) * children_[1]->toZ3Expr(verbose);
@@ -854,35 +762,29 @@ protected:
 
 class UDivExpr : public NonLinearBinaryExpr {
 public:
-  UDivExpr(ExprRef l, ExprRef h)
-    : NonLinearBinaryExpr(UDiv, l, h) {}
+  UDivExpr(ExprRef l, ExprRef h) : NonLinearBinaryExpr(UDiv, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == UDiv; }
-  void print(ostream& os, UINT depth) const override;
+  static bool classOf(const Expr &e) { return e.kind() == UDiv; }
+  void print(ostream &os, UINT depth) const override;
 
 protected:
-  std::string getName() const override {
-    return "UDiv";
-  }
+  std::string getName() const override { return "UDiv"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return z3::udiv(children_[0]->toZ3Expr(verbose),
-        children_[1]->toZ3Expr(verbose));
+                    children_[1]->toZ3Expr(verbose));
   }
 };
 
 class SDivExpr : public NonLinearBinaryExpr {
 public:
-  SDivExpr(ExprRef l, ExprRef h)
-    : NonLinearBinaryExpr(SDiv, l, h) {}
+  SDivExpr(ExprRef l, ExprRef h) : NonLinearBinaryExpr(SDiv, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == SDiv; }
-  void print(ostream& os, UINT depth) const override;
+  static bool classOf(const Expr &e) { return e.kind() == SDiv; }
+  void print(ostream &os, UINT depth) const override;
 
 protected:
-  std::string getName() const override {
-    return "SDiv";
-  }
+  std::string getName() const override { return "SDiv"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return children_[0]->toZ3Expr(verbose) / children_[1]->toZ3Expr(verbose);
@@ -891,53 +793,44 @@ protected:
 
 class URemExpr : public NonLinearBinaryExpr {
 public:
-  URemExpr(ExprRef l, ExprRef h)
-    : NonLinearBinaryExpr(URem, l, h) {}
+  URemExpr(ExprRef l, ExprRef h) : NonLinearBinaryExpr(URem, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == URem; }
-  void print(ostream& os, UINT depth) const override;
+  static bool classOf(const Expr &e) { return e.kind() == URem; }
+  void print(ostream &os, UINT depth) const override;
 
 protected:
-  std::string getName() const override {
-    return "URem";
-  }
+  std::string getName() const override { return "URem"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return z3::urem(children_[0]->toZ3Expr(verbose),
-        children_[1]->toZ3Expr(verbose));
+                    children_[1]->toZ3Expr(verbose));
   }
 };
 
 class SRemExpr : public NonLinearBinaryExpr {
 public:
-  SRemExpr(ExprRef l, ExprRef h)
-    : NonLinearBinaryExpr(SRem, l, h) {}
+  SRemExpr(ExprRef l, ExprRef h) : NonLinearBinaryExpr(SRem, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == SRem; }
-  void print(ostream& os, UINT depth) const override;
+  static bool classOf(const Expr &e) { return e.kind() == SRem; }
+  void print(ostream &os, UINT depth) const override;
 
 protected:
-  std::string getName() const override {
-    return "SRem";
-  }
+  std::string getName() const override { return "SRem"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return z3::srem(children_[0]->toZ3Expr(verbose),
-        children_[1]->toZ3Expr(verbose));
+                    children_[1]->toZ3Expr(verbose));
   }
 };
 
 class NegExpr : public UnaryExpr {
 public:
-  NegExpr(ExprRef e)
-    : UnaryExpr(Neg, e) {}
+  NegExpr(ExprRef e) : UnaryExpr(Neg, e) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == Neg; }
+  static bool classOf(const Expr &e) { return e.kind() == Neg; }
 
 protected:
-  std::string getName() const override {
-    return "Neg";
-  }
+  std::string getName() const override { return "Neg"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     ExprRef e = children_[0];
@@ -947,15 +840,12 @@ protected:
 
 class EqualExpr : public CompareExpr {
 public:
-  EqualExpr(ExprRef l, ExprRef h)
-    : CompareExpr(Equal, l, h) {}
+  EqualExpr(ExprRef l, ExprRef h) : CompareExpr(Equal, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == Equal; }
+  static bool classOf(const Expr &e) { return e.kind() == Equal; }
 
 protected:
-  std::string getName() const override {
-    return "Equal";
-  }
+  std::string getName() const override { return "Equal"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return children_[0]->toZ3Expr(verbose) == children_[1]->toZ3Expr(verbose);
@@ -964,15 +854,12 @@ protected:
 
 class DistinctExpr : public CompareExpr {
 public:
-  DistinctExpr(ExprRef l, ExprRef h)
-    : CompareExpr(Distinct, l, h) {}
+  DistinctExpr(ExprRef l, ExprRef h) : CompareExpr(Distinct, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == Distinct; }
+  static bool classOf(const Expr &e) { return e.kind() == Distinct; }
 
 protected:
-  std::string getName() const override {
-    return "Distinct";
-  }
+  std::string getName() const override { return "Distinct"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return children_[0]->toZ3Expr(verbose) != children_[1]->toZ3Expr(verbose);
@@ -981,123 +868,100 @@ protected:
 
 class UltExpr : public CompareExpr {
 public:
-  UltExpr(ExprRef l, ExprRef h)
-    : CompareExpr(Ult, l, h) {}
+  UltExpr(ExprRef l, ExprRef h) : CompareExpr(Ult, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == Ult; }
+  static bool classOf(const Expr &e) { return e.kind() == Ult; }
 
 protected:
-  std::string getName() const override {
-    return "Ult";
-  }
+  std::string getName() const override { return "Ult"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return z3::ult(children_[0]->toZ3Expr(verbose),
-        children_[1]->toZ3Expr(verbose));
+                   children_[1]->toZ3Expr(verbose));
   }
 };
 
 class UleExpr : public CompareExpr {
 public:
-  UleExpr(ExprRef l, ExprRef h)
-    : CompareExpr(Ule, l, h) {}
+  UleExpr(ExprRef l, ExprRef h) : CompareExpr(Ule, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == Ule; }
+  static bool classOf(const Expr &e) { return e.kind() == Ule; }
 
 protected:
-  std::string getName() const override {
-    return "Ule";
-  }
+  std::string getName() const override { return "Ule"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return z3::ule(children_[0]->toZ3Expr(verbose),
-        children_[1]->toZ3Expr(verbose));
+                   children_[1]->toZ3Expr(verbose));
   }
 };
 
 class UgtExpr : public CompareExpr {
 public:
-  UgtExpr(ExprRef l, ExprRef h)
-    : CompareExpr(Ugt, l, h) {}
+  UgtExpr(ExprRef l, ExprRef h) : CompareExpr(Ugt, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == Ugt; }
+  static bool classOf(const Expr &e) { return e.kind() == Ugt; }
 
 protected:
-  std::string getName() const override {
-    return "Ugt";
-  }
+  std::string getName() const override { return "Ugt"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return z3::ugt(children_[0]->toZ3Expr(verbose),
-        children_[1]->toZ3Expr(verbose));
+                   children_[1]->toZ3Expr(verbose));
   }
 };
 
 class UgeExpr : public CompareExpr {
 public:
-  UgeExpr(ExprRef l, ExprRef h)
-    : CompareExpr(Uge, l, h) {}
+  UgeExpr(ExprRef l, ExprRef h) : CompareExpr(Uge, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == Uge; }
+  static bool classOf(const Expr &e) { return e.kind() == Uge; }
 
 protected:
-  std::string getName() const override {
-    return "Uge";
-  }
+  std::string getName() const override { return "Uge"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return z3::uge(children_[0]->toZ3Expr(verbose),
-        children_[1]->toZ3Expr(verbose));
+                   children_[1]->toZ3Expr(verbose));
   }
 };
 
 class SltExpr : public CompareExpr {
 public:
-  SltExpr(ExprRef l, ExprRef h)
-    : CompareExpr(Slt, l, h) {}
+  SltExpr(ExprRef l, ExprRef h) : CompareExpr(Slt, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == Slt; }
+  static bool classOf(const Expr &e) { return e.kind() == Slt; }
 
 protected:
-  std::string getName() const override {
-    return "Slt";
-  }
+  std::string getName() const override { return "Slt"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
-    return children_[0]->toZ3Expr(verbose)
-      < children_[1]->toZ3Expr(verbose);
+    return children_[0]->toZ3Expr(verbose) < children_[1]->toZ3Expr(verbose);
   }
 };
 
 class SleExpr : public CompareExpr {
 public:
-  SleExpr(ExprRef l, ExprRef h)
-    : CompareExpr(Sle, l, h) {}
+  SleExpr(ExprRef l, ExprRef h) : CompareExpr(Sle, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == Sle; }
+  static bool classOf(const Expr &e) { return e.kind() == Sle; }
 
 protected:
-  std::string getName() const override {
-    return "Sle";
-  }
+  std::string getName() const override { return "Sle"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
-    return children_[0]->toZ3Expr(verbose)
-      <= children_[1]->toZ3Expr(verbose);
+    return children_[0]->toZ3Expr(verbose) <= children_[1]->toZ3Expr(verbose);
   }
 };
 
 class SgtExpr : public CompareExpr {
 public:
-  SgtExpr(ExprRef l, ExprRef h)
-    : CompareExpr(Sgt, l, h) {}
+  SgtExpr(ExprRef l, ExprRef h) : CompareExpr(Sgt, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == Sgt; }
+  static bool classOf(const Expr &e) { return e.kind() == Sgt; }
 
 protected:
-  std::string getName() const override {
-    return "Sgt";
-  }
+  std::string getName() const override { return "Sgt"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return children_[0]->toZ3Expr(verbose) > children_[1]->toZ3Expr(verbose);
@@ -1106,15 +970,12 @@ protected:
 
 class SgeExpr : public CompareExpr {
 public:
-  SgeExpr(ExprRef l, ExprRef h)
-    : CompareExpr(Sge, l, h) {}
+  SgeExpr(ExprRef l, ExprRef h) : CompareExpr(Sge, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == Sge; }
+  static bool classOf(const Expr &e) { return e.kind() == Sge; }
 
 protected:
-  std::string getName() const override {
-    return "Sge";
-  }
+  std::string getName() const override { return "Sge"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return children_[0]->toZ3Expr(verbose) >= children_[1]->toZ3Expr(verbose);
@@ -1123,15 +984,12 @@ protected:
 
 class LAndExpr : public NonLinearBinaryExpr {
 public:
-  LAndExpr(ExprRef l, ExprRef h)
-    : NonLinearBinaryExpr(LAnd, l, h) {}
+  LAndExpr(ExprRef l, ExprRef h) : NonLinearBinaryExpr(LAnd, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == LAnd; }
+  static bool classOf(const Expr &e) { return e.kind() == LAnd; }
 
 protected:
-  std::string getName() const override {
-    return "LAnd";
-  }
+  std::string getName() const override { return "LAnd"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return children_[0]->toZ3Expr(verbose) && children_[1]->toZ3Expr(verbose);
@@ -1140,15 +998,12 @@ protected:
 
 class LOrExpr : public NonLinearBinaryExpr {
 public:
-  LOrExpr(ExprRef l, ExprRef h)
-    : NonLinearBinaryExpr(LOr, l, h) {}
+  LOrExpr(ExprRef l, ExprRef h) : NonLinearBinaryExpr(LOr, l, h) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == LOr; }
+  static bool classOf(const Expr &e) { return e.kind() == LOr; }
 
 protected:
-  std::string getName() const override {
-    return "LOr";
-  }
+  std::string getName() const override { return "LOr"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return children_[0]->toZ3Expr(verbose) || children_[1]->toZ3Expr(verbose);
@@ -1157,15 +1012,12 @@ protected:
 
 class LNotExpr : public UnaryExpr {
 public:
-  LNotExpr(ExprRef e)
-    : UnaryExpr(LNot, e) {}
+  LNotExpr(ExprRef e) : UnaryExpr(LNot, e) {}
 
-  static bool classOf(const Expr& e) { return e.kind() == LNot; }
+  static bool classOf(const Expr &e) { return e.kind() == LNot; }
 
 protected:
-  std::string getName() const override {
-    return "LNot";
-  }
+  std::string getName() const override { return "LNot"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     ExprRef e = children_[0];
@@ -1176,27 +1028,25 @@ protected:
 class IteExpr : public NonConstantExpr {
 public:
   IteExpr(ExprRef expr_cond, ExprRef expr_true, ExprRef expr_false)
-    : NonConstantExpr(Ite, expr_true->bits()) {
+      : NonConstantExpr(Ite, expr_true->bits()) {
     assert(expr_true->bits() == expr_false->bits());
     addChild(expr_cond);
     addChild(expr_true);
     addChild(expr_false);
   }
 
-  static bool classOf(const Expr& e) { return e.kind() == Ite; }
+  static bool classOf(const Expr &e) { return e.kind() == Ite; }
   ExprRef expr_cond() const { return getChild(0); }
   ExprRef expr_true() const { return getChild(1); }
   ExprRef expr_false() const { return getChild(2); }
 
 protected:
-  std::string getName() const override {
-    return "Ite";
-  }
+  std::string getName() const override { return "Ite"; }
 
   z3::expr toZ3ExprRecursively(bool verbose) override {
     return z3::ite(children_[0]->toZ3Expr(verbose),
-        children_[1]->toZ3Expr(verbose),
-        children_[2]->toZ3Expr(verbose));
+                   children_[1]->toZ3Expr(verbose),
+                   children_[2]->toZ3Expr(verbose));
   }
 
   ExprRef evaluateImpl() override;
@@ -1205,7 +1055,7 @@ protected:
 // utility functions
 bool isZeroBit(ExprRef e, UINT32 idx);
 bool isOneBit(ExprRef e, UINT32 idx);
-bool isRelational(const Expr* e);
+bool isRelational(const Expr *e);
 bool isConstant(ExprRef e);
 bool isConstSym(ExprRef e);
 UINT32 getMSB(ExprRef e);

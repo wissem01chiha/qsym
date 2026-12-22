@@ -1,9 +1,9 @@
 #include "common.h"
+#include <smmintrin.h>
+#include <stdint.h>
 #include <string.h>
 #include <unistd.h>
 #include <xmmintrin.h>
-#include <smmintrin.h>
-#include <stdint.h>
 
 int main() {
   __m128 a = _mm_setzero_ps();
@@ -15,7 +15,7 @@ int main() {
   read(0, &c, sizeof(c));
 
   __m128 d = _mm_move_ss(a, b);
-  if (*(uint64_t*)&d == *(uint64_t*)&c)
+  if (*(uint64_t *)&d == *(uint64_t *)&c)
     good();
   else
     bad();

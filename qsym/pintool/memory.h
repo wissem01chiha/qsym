@@ -27,28 +27,22 @@ const ADDRINT kKernEnd = 0xFFFFFFFFU;
 const ADDRINT kStackStart = kKernStart - kStackSize;
 #endif
 
-const ADDRINT kStackStart = - kStackSize;
-const INT32   kMapsEntryMax = 128;
+const ADDRINT kStackStart = -kStackSize;
+const INT32 kMapsEntryMax = 128;
 const ADDRINT kPageMask = (kPageSize - 1);
 
-inline ADDRINT addressToPageIndex(ADDRINT addr) {
-  return addr >> kPageShift;
-}
+inline ADDRINT addressToPageIndex(ADDRINT addr) { return addr >> kPageShift; }
 
-inline ADDRINT pageIndexToAddress(ADDRINT index) {
-  return index << kPageShift;
-}
+inline ADDRINT pageIndexToAddress(ADDRINT index) { return index << kPageShift; }
 
-inline ADDRINT addressToOffset(ADDRINT addr) {
-  return addr & kPageMask;
-}
+inline ADDRINT addressToOffset(ADDRINT addr) { return addr & kPageMask; }
 
 namespace {
 
 inline llvm::APInt getMemValue(ADDRINT addr, INT32 size) {
   unsigned num_words = (size + sizeof(uint64_t) - 1) / sizeof(uint64_t);
   uint64_t value[num_words];
-  PIN_SafeCopy(&value, (void*)addr, size);
+  PIN_SafeCopy(&value, (void *)addr, size);
   return llvm::APInt(llvm::APInt(size * 8, num_words, value));
 }
 
@@ -99,7 +93,7 @@ public:
 
     UINT8 val[size];
     std::list<ExprRef> exprs;
-    PIN_SafeCopy(val, (void*)addr, size);
+    PIN_SafeCopy(val, (void *)addr, size);
 
     for (INT32 i = 0; i < size; i++) {
       ExprRef e_partial = getExprFromMem(addr + i);
@@ -129,8 +123,7 @@ public:
     if (e == NULL) {
       clearExprFromMem(addr);
       return;
-    }
-    else {
+    } else {
       clearExprFromMem(addr);
       *getExprPtrFromMem(addr) = e;
     }
@@ -148,7 +141,7 @@ public:
   }
 
   inline void clearExprFromMem(ADDRINT addr) {
-    ExprRef* ptr = getExprPtrFromMem(addr);
+    ExprRef *ptr = getExprPtrFromMem(addr);
     ExprRef e = *ptr;
     if (e != NULL) {
       *ptr = NULL;
@@ -161,8 +154,8 @@ public:
   }
 
   inline void makeExpr(ADDRINT addr, INT32 size) {
-    LOG_DEBUG("makeExpr: addr=" + hexstr(addr)
-        + ", size=" + hexstr(size) + "\n");
+    LOG_DEBUG("makeExpr: addr=" + hexstr(addr) + ", size=" + hexstr(size) +
+              "\n");
     for (INT32 i = 0; i < size; i++)
       makeExpr(addr + i);
   }
@@ -172,28 +165,23 @@ public:
     setExprToMem(addr, e);
   }
 
-  inline void lseek(ADDRINT off) {
-    off_ = off;
-  }
+  inline void lseek(ADDRINT off) { off_ = off; }
 
-  inline ADDRINT tell()
-  {
-    return off_;
-  }
+  inline ADDRINT tell() { return off_; }
 
 protected:
-  std::unordered_map<ADDRINT, ExprRef*> page_table_;
-  ExprRef*  stack_page_;
-  ExprRef*  unmapped_page_;
-  ExprRef*  zero_page_;
-  ExprRef*  brk_page_;
+  std::unordered_map<ADDRINT, ExprRef *> page_table_;
+  ExprRef *stack_page_;
+  ExprRef *unmapped_page_;
+  ExprRef *zero_page_;
+  ExprRef *brk_page_;
   ADDRINT brk_start_, brk_end_;
   ADDRINT off_;
 
   void setupPageTable();
   void setupVdso();
 
-  inline ExprRef* getPage(ADDRINT addr) {
+  inline ExprRef *getPage(ADDRINT addr) {
     auto it = page_table_.find(addressToPageIndex(addr));
     if (it == page_table_.end())
       return NULL;
@@ -201,8 +189,8 @@ protected:
       return it->second;
   }
 
-  inline ExprRef* getExprPtrFromMem(ADDRINT addr) {
-    ExprRef* page = getPage(addr);
+  inline ExprRef *getExprPtrFromMem(ADDRINT addr) {
+    ExprRef *page = getPage(addr);
     // NOTE: this could happen due to ASLR
     // If we have better way to find stack address,
     // then this code could be removed

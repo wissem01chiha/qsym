@@ -5,12 +5,12 @@ int main() {
   int n;
   read(0, &n, sizeof(n));
   __asm__ goto("inc %0\n"
-      "jo %l1\n"
-      "jmp %l2\n"
-      :
-      : "r"(n)
-      :
-      : good, bad);
+               "jo %l1\n"
+               "jmp %l2\n"
+               :
+               : "r"(n)
+               :
+               : good, bad);
 good:
   good();
   return 0;

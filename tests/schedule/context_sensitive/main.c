@@ -17,8 +17,7 @@ int main() {
   if (y == 0xcafebabe)
     flag = false;
 
-  if (z == 0xbadf00d)
-  {
+  if (z == 0xbadf00d) {
     if (flag)
       good();
   }

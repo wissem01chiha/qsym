@@ -7,12 +7,12 @@ int main() {
   read(0, &b, sizeof(b));
 
   __asm__("sub $0x01234567, %1\n"
-      "mov $0xabcdef, %%eax\n"
-      "sbb %%eax, %2\n"
-      "mov %2, %0\n"
-      : "=m"(v)
-      : "r"(a), "r"(b)
-      : "eax");
+          "mov $0xabcdef, %%eax\n"
+          "sbb %%eax, %2\n"
+          "mov %2, %0\n"
+          : "=m"(v)
+          : "r"(a), "r"(b)
+          : "eax");
 
   if (v == 0xdeadbeef)
     good();
