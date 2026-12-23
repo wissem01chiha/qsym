@@ -390,8 +390,8 @@ void BinaryExpr::print(ostream &os, UINT depth, const char *op) const {
     os << ")";
 }
 
-{
-  CODEGEN
-}
+// clang-format off
+{CODEGEN}
+// clang-format on
 
 } // namespace qsym

@@ -7,6 +7,7 @@ A Practical Concolic Execution Engine Tailored for Hybrid Fuzzing
 
 
 Qsym is an old sofwtare and may need older toolchians Ubuntu 14.04 64bit and 16.04 which includes older LLVM and Z3 versions
+https://www.usenix.org/conference/usenixsecurity18/presentation/yun
 
 ## Environment
 

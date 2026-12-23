@@ -1,6 +1,8 @@
 #ifndef QSYM_EXPR_BUILDER_H_
 #define QSYM_EXPR_BUILDER_H_
 
+// clang-format off
+
 #include <list>
 
 #include "expr_cache.h"
@@ -49,8 +51,7 @@ public:
   virtual ExprRef createLOr(ExprRef l, ExprRef r);
   virtual ExprRef createLAnd(ExprRef l, ExprRef r);
   virtual ExprRef createLNot(ExprRef e);
-  virtual ExprRef createIte(ExprRef expr_cond, ExprRef expr_true,
-                            ExprRef expr_false);
+  virtual ExprRef createIte(ExprRef expr_cond, ExprRef expr_true,ExprRef expr_false);
   // {END:FUNC}
 
   // utility functions
@@ -111,8 +112,7 @@ public:
   ExprRef createLOr(ExprRef l, ExprRef r) override;
   ExprRef createLAnd(ExprRef l, ExprRef r) override;
   ExprRef createLNot(ExprRef e) override;
-  ExprRef createIte(ExprRef expr_cond, ExprRef expr_true,
-                    ExprRef expr_false) override;
+  ExprRef createIte(ExprRef expr_cond, ExprRef expr_true,ExprRef expr_false) override;
   // {END:BASE}
 };
 
@@ -151,8 +151,7 @@ public:
   ExprRef createLOr(ExprRef l, ExprRef r) override;
   ExprRef createLAnd(ExprRef l, ExprRef r) override;
   ExprRef createLNot(ExprRef e) override;
-  ExprRef createIte(ExprRef expr_cond, ExprRef expr_true,
-                    ExprRef expr_false) override;
+  ExprRef createIte(ExprRef expr_cond, ExprRef expr_true,ExprRef expr_false) override;
   // {END:CACHE}
 
 protected:
@@ -243,8 +242,7 @@ public:
   ExprRef createLOr(ExprRef l, ExprRef r) override;
   ExprRef createLAnd(ExprRef l, ExprRef r) override;
   ExprRef createLNot(ExprRef e) override;
-  ExprRef createIte(ExprRef expr_cond, ExprRef expr_true,
-                    ExprRef expr_false) override;
+  ExprRef createIte(ExprRef expr_cond, ExprRef expr_true,ExprRef expr_false) override;
 
   static ExprBuilder *create();
 };
@@ -265,8 +263,7 @@ public:
   ExprRef createLOr(ExprRef l, ExprRef r) override;
   ExprRef createLAnd(ExprRef l, ExprRef r) override;
   ExprRef createLNot(ExprRef e);
-  ExprRef createIte(ExprRef expr_cond, ExprRef expr_true,
-                    ExprRef expr_false) override;
+  ExprRef createIte(ExprRef expr_cond, ExprRef expr_true,ExprRef expr_false) override;
   ExprRef createExtract(ExprRef op, UINT32 index, UINT32 bits) override;
 
   static ExprBuilder *create();
@@ -312,8 +309,7 @@ public:
   ExprRef createLOr(ExprRef l, ExprRef r) override;
   ExprRef createLAnd(ExprRef l, ExprRef r) override;
   ExprRef createLNot(ExprRef e) override;
-  ExprRef createIte(ExprRef expr_cond, ExprRef expr_true,
-                    ExprRef expr_false) override;
+  ExprRef createIte(ExprRef expr_cond, ExprRef expr_true,ExprRef expr_false) override;
   // {END:FUZZ}
 
   static ExprBuilder *create();
@@ -322,5 +318,7 @@ public:
 extern ExprBuilder *g_expr_builder;
 
 } // namespace qsym
+
+// clang-format on
 
 #endif // QSYM_EXPR_BUILDER_H_

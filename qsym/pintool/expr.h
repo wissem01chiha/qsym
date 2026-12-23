@@ -329,7 +329,7 @@ public:
   inline llvm::APInt value() const { return value_; }
   inline bool isZero() const { return value_ == 0; }
   inline bool isOne() const { return value_ == 1; }
-  inline bool isAllOnes() const { return value_.isAllOnes(); }
+  inline bool isAllOnes() const { return value_.isAllOnesValue(); }
   static bool classOf(const Expr &e) { return e.kind() == Constant; }
   UINT32 getActiveBits() const { return value_.getActiveBits(); }
   void print(ostream &os, UINT depth) const override;
