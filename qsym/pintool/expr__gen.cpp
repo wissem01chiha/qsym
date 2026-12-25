@@ -419,7 +419,6 @@ void URemExpr::print(ostream& os, UINT depth) const {
 	BinaryExpr::print(os, depth, "%_u");
 }
 
-
 // clang-format on
 
 } // namespace qsym

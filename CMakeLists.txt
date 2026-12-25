@@ -28,7 +28,11 @@ if(NOT UNIX)
     message(FATAL_ERROR "Qsym is Supported Only On Unix Platforms")
 endif()
 
-project(Qsym)
+project(Qsym VERSION)
+
+set(PROJECT_DESCRIPTION
+    "A Practical Concolic Execution Engine Tailored for Hybrid Fuzzing")
+set(PROJECT_HOMEPAGE_URL "https://github.com/wissem01chiha/qsym")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -36,7 +40,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake")
 
 option(QSYM_TESTS_TARGETS "Enable building Qsym custom cmake test targts" OFF)
-set(Z3_VERSION "4.5.0" CACHE STRING "Z3 version to use.")
+option(QSYM_BUILD_SHARED_LIBS "Enable building Qsym shared targets" OFF)
+set(Z3_VERSION
+    "4.5.0"
+    CACHE STRING "Z3 version to use.")
+
+set(QSYM_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/qsym/pintool")
 
 include(LLVM)
 include(Z3)
@@ -44,13 +53,7 @@ include(Z3)
 add_subdirectory(third_party)
 
 add_compile_options(-fabi-version=2)
-add_compile_definitions(
-    TARGET_IA32E
-    HOST_IA32E
-    TARGET_LINUX
-)
-
-set(QSYM_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/qsym/pintool")
+add_compile_definitions(TARGET_IA32E HOST_IA32E TARGET_LINUX)
 
 set(QsymSrc
     ${QSYM_SOURCE_DIR}/expr__gen.cpp
@@ -69,22 +72,20 @@ add_library(QsymStatic STATIC ${QsymSrc})
 set_property(TARGET QsymStatic PROPERTY POSITION_INDEPENDENT_CODE 1)
 add_dependencies(QsymStatic z3 LLVM)
 
-if(BUILD_SHARED_LIBS)
+if(QSYM_BUILD_SHARED_LIBS)
     add_library(QsymShared SHARED ${QsymSrc})
     add_dependencies(QsymShared z3 LLVM)
 endif()
 
 target_include_directories(
-    QsymStatic PUBLIC "${Z3_SOURCE_DIR}/src/api/c++" "${Z3_SOURCE_DIR}/src/api"
-                        "${QSYM_SOURCE_DIR}" ${CMAKE_SOURCE_DIR} "${CMAKE_CURRENT_SOURCE_DIR}/qsym/pintool")
-
-
-# We need to get the LLVM support component for llvm::APInt.
-#llvm_map_components_to_libnames(QSYM_LLVM_DEPS support)
+    QsymStatic
+    PUBLIC "${Z3_SOURCE_DIR}/src/api/c++" "${Z3_SOURCE_DIR}/src/api"
+           "${QSYM_SOURCE_DIR}" ${CMAKE_SOURCE_DIR}
+           "${CMAKE_CURRENT_SOURCE_DIR}/qsym/pintool")
 
 set(QsymDeps ${Z3_LIBRARIES} ${QSYM_LLVM_DEPS})
 
-if(BUILD_SHARED_LIBS)
+if(QSYM_BUILD_SHARED_LIBS)
     target_link_libraries(QsymShared ${QsymDeps})
     target_include_directories(QsymShared PUBLIC ${PIN_INCLUDE_DIRS})
 endif()

@@ -1099,7 +1099,9 @@ ExprBuilder *PruneExprBuilder::create() {
 }
 
 //clang-format off
-{CODEGEN}
+{
+  CODEGEN
+}
 //clang-format on
 
 } // namespace qsym

@@ -1099,1249 +1099,1185 @@ ExprBuilder *PruneExprBuilder::create() {
 }
 
 //clang-format off
-ExprRef ExprBuilder::createBool(bool b)
-{
-	return next_->createBool(b);
+ExprRef ExprBuilder::createBool(bool b) { return next_->createBool(b); }
+
+ExprRef ExprBuilder::createConstant(ADDRINT value, UINT32 bits) {
+  return next_->createConstant(value, bits);
 }
 
-ExprRef ExprBuilder::createConstant(ADDRINT value, UINT32 bits)
-{
-	return next_->createConstant(value, bits);
+ExprRef ExprBuilder::createConstant(llvm::APInt value, UINT32 bits) {
+  return next_->createConstant(value, bits);
 }
 
-ExprRef ExprBuilder::createConstant(llvm::APInt value, UINT32 bits)
-{
-	return next_->createConstant(value, bits);
+ExprRef ExprBuilder::createRead(ADDRINT off) { return next_->createRead(off); }
+
+ExprRef ExprBuilder::createConcat(ExprRef l, ExprRef r) {
+  return next_->createConcat(l, r);
 }
 
-ExprRef ExprBuilder::createRead(ADDRINT off)
-{
-	return next_->createRead(off);
+ExprRef ExprBuilder::createExtract(ExprRef e, UINT32 index, UINT32 bits) {
+  return next_->createExtract(e, index, bits);
 }
 
-ExprRef ExprBuilder::createConcat(ExprRef l, ExprRef r)
-{
-	return next_->createConcat(l, r);
+ExprRef ExprBuilder::createZExt(ExprRef e, UINT32 bits) {
+  return next_->createZExt(e, bits);
 }
 
-ExprRef ExprBuilder::createExtract(ExprRef e, UINT32 index, UINT32 bits)
-{
-	return next_->createExtract(e, index, bits);
+ExprRef ExprBuilder::createSExt(ExprRef e, UINT32 bits) {
+  return next_->createSExt(e, bits);
 }
 
-ExprRef ExprBuilder::createZExt(ExprRef e, UINT32 bits)
-{
-	return next_->createZExt(e, bits);
+ExprRef ExprBuilder::createAdd(ExprRef l, ExprRef r) {
+  return next_->createAdd(l, r);
 }
 
-ExprRef ExprBuilder::createSExt(ExprRef e, UINT32 bits)
-{
-	return next_->createSExt(e, bits);
+ExprRef ExprBuilder::createSub(ExprRef l, ExprRef r) {
+  return next_->createSub(l, r);
 }
 
-ExprRef ExprBuilder::createAdd(ExprRef l, ExprRef r)
-{
-	return next_->createAdd(l, r);
+ExprRef ExprBuilder::createMul(ExprRef l, ExprRef r) {
+  return next_->createMul(l, r);
 }
 
-ExprRef ExprBuilder::createSub(ExprRef l, ExprRef r)
-{
-	return next_->createSub(l, r);
+ExprRef ExprBuilder::createUDiv(ExprRef l, ExprRef r) {
+  return next_->createUDiv(l, r);
 }
 
-ExprRef ExprBuilder::createMul(ExprRef l, ExprRef r)
-{
-	return next_->createMul(l, r);
+ExprRef ExprBuilder::createSDiv(ExprRef l, ExprRef r) {
+  return next_->createSDiv(l, r);
 }
 
-ExprRef ExprBuilder::createUDiv(ExprRef l, ExprRef r)
-{
-	return next_->createUDiv(l, r);
+ExprRef ExprBuilder::createURem(ExprRef l, ExprRef r) {
+  return next_->createURem(l, r);
 }
 
-ExprRef ExprBuilder::createSDiv(ExprRef l, ExprRef r)
-{
-	return next_->createSDiv(l, r);
+ExprRef ExprBuilder::createSRem(ExprRef l, ExprRef r) {
+  return next_->createSRem(l, r);
 }
 
-ExprRef ExprBuilder::createURem(ExprRef l, ExprRef r)
-{
-	return next_->createURem(l, r);
+ExprRef ExprBuilder::createNeg(ExprRef e) { return next_->createNeg(e); }
+
+ExprRef ExprBuilder::createNot(ExprRef e) { return next_->createNot(e); }
+
+ExprRef ExprBuilder::createAnd(ExprRef l, ExprRef r) {
+  return next_->createAnd(l, r);
 }
 
-ExprRef ExprBuilder::createSRem(ExprRef l, ExprRef r)
-{
-	return next_->createSRem(l, r);
+ExprRef ExprBuilder::createOr(ExprRef l, ExprRef r) {
+  return next_->createOr(l, r);
 }
 
-ExprRef ExprBuilder::createNeg(ExprRef e)
-{
-	return next_->createNeg(e);
+ExprRef ExprBuilder::createXor(ExprRef l, ExprRef r) {
+  return next_->createXor(l, r);
 }
 
-ExprRef ExprBuilder::createNot(ExprRef e)
-{
-	return next_->createNot(e);
+ExprRef ExprBuilder::createShl(ExprRef l, ExprRef r) {
+  return next_->createShl(l, r);
 }
 
-ExprRef ExprBuilder::createAnd(ExprRef l, ExprRef r)
-{
-	return next_->createAnd(l, r);
+ExprRef ExprBuilder::createLShr(ExprRef l, ExprRef r) {
+  return next_->createLShr(l, r);
 }
 
-ExprRef ExprBuilder::createOr(ExprRef l, ExprRef r)
-{
-	return next_->createOr(l, r);
+ExprRef ExprBuilder::createAShr(ExprRef l, ExprRef r) {
+  return next_->createAShr(l, r);
 }
 
-ExprRef ExprBuilder::createXor(ExprRef l, ExprRef r)
-{
-	return next_->createXor(l, r);
+ExprRef ExprBuilder::createEqual(ExprRef l, ExprRef r) {
+  return next_->createEqual(l, r);
 }
 
-ExprRef ExprBuilder::createShl(ExprRef l, ExprRef r)
-{
-	return next_->createShl(l, r);
+ExprRef ExprBuilder::createDistinct(ExprRef l, ExprRef r) {
+  return next_->createDistinct(l, r);
 }
 
-ExprRef ExprBuilder::createLShr(ExprRef l, ExprRef r)
-{
-	return next_->createLShr(l, r);
+ExprRef ExprBuilder::createUlt(ExprRef l, ExprRef r) {
+  return next_->createUlt(l, r);
 }
 
-ExprRef ExprBuilder::createAShr(ExprRef l, ExprRef r)
-{
-	return next_->createAShr(l, r);
+ExprRef ExprBuilder::createUle(ExprRef l, ExprRef r) {
+  return next_->createUle(l, r);
 }
 
-ExprRef ExprBuilder::createEqual(ExprRef l, ExprRef r)
-{
-	return next_->createEqual(l, r);
+ExprRef ExprBuilder::createUgt(ExprRef l, ExprRef r) {
+  return next_->createUgt(l, r);
 }
 
-ExprRef ExprBuilder::createDistinct(ExprRef l, ExprRef r)
-{
-	return next_->createDistinct(l, r);
+ExprRef ExprBuilder::createUge(ExprRef l, ExprRef r) {
+  return next_->createUge(l, r);
 }
 
-ExprRef ExprBuilder::createUlt(ExprRef l, ExprRef r)
-{
-	return next_->createUlt(l, r);
+ExprRef ExprBuilder::createSlt(ExprRef l, ExprRef r) {
+  return next_->createSlt(l, r);
 }
 
-ExprRef ExprBuilder::createUle(ExprRef l, ExprRef r)
-{
-	return next_->createUle(l, r);
+ExprRef ExprBuilder::createSle(ExprRef l, ExprRef r) {
+  return next_->createSle(l, r);
 }
 
-ExprRef ExprBuilder::createUgt(ExprRef l, ExprRef r)
-{
-	return next_->createUgt(l, r);
+ExprRef ExprBuilder::createSgt(ExprRef l, ExprRef r) {
+  return next_->createSgt(l, r);
 }
 
-ExprRef ExprBuilder::createUge(ExprRef l, ExprRef r)
-{
-	return next_->createUge(l, r);
+ExprRef ExprBuilder::createSge(ExprRef l, ExprRef r) {
+  return next_->createSge(l, r);
 }
 
-ExprRef ExprBuilder::createSlt(ExprRef l, ExprRef r)
-{
-	return next_->createSlt(l, r);
+ExprRef ExprBuilder::createLOr(ExprRef l, ExprRef r) {
+  return next_->createLOr(l, r);
 }
 
-ExprRef ExprBuilder::createSle(ExprRef l, ExprRef r)
-{
-	return next_->createSle(l, r);
+ExprRef ExprBuilder::createLAnd(ExprRef l, ExprRef r) {
+  return next_->createLAnd(l, r);
 }
 
-ExprRef ExprBuilder::createSgt(ExprRef l, ExprRef r)
-{
-	return next_->createSgt(l, r);
-}
+ExprRef ExprBuilder::createLNot(ExprRef e) { return next_->createLNot(e); }
 
-ExprRef ExprBuilder::createSge(ExprRef l, ExprRef r)
-{
-	return next_->createSge(l, r);
-}
-
-ExprRef ExprBuilder::createLOr(ExprRef l, ExprRef r)
-{
-	return next_->createLOr(l, r);
-}
-
-ExprRef ExprBuilder::createLAnd(ExprRef l, ExprRef r)
-{
-	return next_->createLAnd(l, r);
-}
-
-ExprRef ExprBuilder::createLNot(ExprRef e)
-{
-	return next_->createLNot(e);
-}
-
-ExprRef ExprBuilder::createIte(ExprRef expr_cond, ExprRef expr_true,ExprRef expr_false)
-{
-	return next_->createIte(expr_cond, expr_true,expr_false);
+ExprRef ExprBuilder::createIte(ExprRef expr_cond, ExprRef expr_true,
+                               ExprRef expr_false) {
+  return next_->createIte(expr_cond, expr_true, expr_false);
 }
 
 ExprRef ExprBuilder::createBinaryExpr(Kind kind, ExprRef l, ExprRef r) {
 
-	switch (kind) {
-		case Add:
-			return createAdd(l, r);
-		case Sub:
-			return createSub(l, r);
-		case Mul:
-			return createMul(l, r);
-		case UDiv:
-			return createUDiv(l, r);
-		case SDiv:
-			return createSDiv(l, r);
-		case URem:
-			return createURem(l, r);
-		case SRem:
-			return createSRem(l, r);
-		case And:
-			return createAnd(l, r);
-		case Or:
-			return createOr(l, r);
-		case Xor:
-			return createXor(l, r);
-		case Shl:
-			return createShl(l, r);
-		case LShr:
-			return createLShr(l, r);
-		case AShr:
-			return createAShr(l, r);
-		case Equal:
-			return createEqual(l, r);
-		case Distinct:
-			return createDistinct(l, r);
-		case Ult:
-			return createUlt(l, r);
-		case Ule:
-			return createUle(l, r);
-		case Ugt:
-			return createUgt(l, r);
-		case Uge:
-			return createUge(l, r);
-		case Slt:
-			return createSlt(l, r);
-		case Sle:
-			return createSle(l, r);
-		case Sgt:
-			return createSgt(l, r);
-		case Sge:
-			return createSge(l, r);
-		case LOr:
-			return createLOr(l, r);
-		case LAnd:
-			return createLAnd(l, r);
-		default:
-			LOG_FATAL("Non-binary expr: " + std::to_string(kind) + "\n");
-			return NULL;
-	}
+  switch (kind) {
+  case Add:
+    return createAdd(l, r);
+  case Sub:
+    return createSub(l, r);
+  case Mul:
+    return createMul(l, r);
+  case UDiv:
+    return createUDiv(l, r);
+  case SDiv:
+    return createSDiv(l, r);
+  case URem:
+    return createURem(l, r);
+  case SRem:
+    return createSRem(l, r);
+  case And:
+    return createAnd(l, r);
+  case Or:
+    return createOr(l, r);
+  case Xor:
+    return createXor(l, r);
+  case Shl:
+    return createShl(l, r);
+  case LShr:
+    return createLShr(l, r);
+  case AShr:
+    return createAShr(l, r);
+  case Equal:
+    return createEqual(l, r);
+  case Distinct:
+    return createDistinct(l, r);
+  case Ult:
+    return createUlt(l, r);
+  case Ule:
+    return createUle(l, r);
+  case Ugt:
+    return createUgt(l, r);
+  case Uge:
+    return createUge(l, r);
+  case Slt:
+    return createSlt(l, r);
+  case Sle:
+    return createSle(l, r);
+  case Sgt:
+    return createSgt(l, r);
+  case Sge:
+    return createSge(l, r);
+  case LOr:
+    return createLOr(l, r);
+  case LAnd:
+    return createLAnd(l, r);
+  default:
+    LOG_FATAL("Non-binary expr: " + std::to_string(kind) + "\n");
+    return NULL;
+  }
 }
 
 ExprRef ExprBuilder::createUnaryExpr(Kind kind, ExprRef e) {
-	switch (kind) {		case Not:
-			return createNot(e);
-		case Neg:
-			return createNeg(e);
-		case LNot:
-			return createLNot(e);
-		default:
-			LOG_FATAL("Non-unary expr: " + std::to_string(kind) + "\n");
-			return NULL;
-	}
+  switch (kind) {
+  case Not:
+    return createNot(e);
+  case Neg:
+    return createNeg(e);
+  case LNot:
+    return createLNot(e);
+  default:
+    LOG_FATAL("Non-unary expr: " + std::to_string(kind) + "\n");
+    return NULL;
+  }
 }
 
 ExprRef BaseExprBuilder::createBool(bool b) {
-	ExprRef ref = std::make_shared<BoolExpr>(b);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<BoolExpr>(b);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createConstant(ADDRINT value, UINT32 bits) {
-	ExprRef ref = std::make_shared<ConstantExpr>(value, bits);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<ConstantExpr>(value, bits);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createConstant(llvm::APInt value, UINT32 bits) {
-	ExprRef ref = std::make_shared<ConstantExpr>(value, bits);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<ConstantExpr>(value, bits);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createConcat(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<ConcatExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<ConcatExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createZExt(ExprRef e, UINT32 bits) {
-	ExprRef ref = std::make_shared<ZExtExpr>(e, bits);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<ZExtExpr>(e, bits);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createSExt(ExprRef e, UINT32 bits) {
-	ExprRef ref = std::make_shared<SExtExpr>(e, bits);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<SExtExpr>(e, bits);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createAdd(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<AddExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<AddExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createSub(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<SubExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<SubExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createMul(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<MulExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<MulExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createUDiv(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<UDivExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<UDivExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createSDiv(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<SDivExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<SDivExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createURem(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<URemExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<URemExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createSRem(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<SRemExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<SRemExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createNeg(ExprRef e) {
-	ExprRef ref = std::make_shared<NegExpr>(e);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<NegExpr>(e);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createNot(ExprRef e) {
-	ExprRef ref = std::make_shared<NotExpr>(e);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<NotExpr>(e);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createAnd(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<AndExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<AndExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createOr(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<OrExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<OrExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createXor(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<XorExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<XorExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createShl(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<ShlExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<ShlExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createLShr(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<LShrExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<LShrExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createAShr(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<AShrExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<AShrExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createEqual(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<EqualExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<EqualExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createDistinct(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<DistinctExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<DistinctExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createUlt(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<UltExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<UltExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createUle(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<UleExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<UleExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createUgt(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<UgtExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<UgtExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createUge(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<UgeExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<UgeExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createSlt(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<SltExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<SltExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createSle(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<SleExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<SleExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createSgt(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<SgtExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<SgtExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createSge(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<SgeExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<SgeExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createLOr(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<LOrExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<LOrExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createLAnd(ExprRef l, ExprRef r) {
-	ExprRef ref = std::make_shared<LAndExpr>(l, r);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<LAndExpr>(l, r);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef BaseExprBuilder::createLNot(ExprRef e) {
-	ExprRef ref = std::make_shared<LNotExpr>(e);
-	addUses(ref);
-	return ref;
+  ExprRef ref = std::make_shared<LNotExpr>(e);
+  addUses(ref);
+  return ref;
 }
 
-ExprRef BaseExprBuilder::createIte(ExprRef expr_cond, ExprRef expr_true,ExprRef expr_false) {
-	ExprRef ref = std::make_shared<IteExpr>(expr_cond, expr_true,expr_false);
-	addUses(ref);
-	return ref;
+ExprRef BaseExprBuilder::createIte(ExprRef expr_cond, ExprRef expr_true,
+                                   ExprRef expr_false) {
+  ExprRef ref = std::make_shared<IteExpr>(expr_cond, expr_true, expr_false);
+  addUses(ref);
+  return ref;
 }
 
 ExprRef CacheExprBuilder::createConcat(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createConcat(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createConcat(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createExtract(ExprRef e, UINT32 index, UINT32 bits) {
-	ExprRef new_expr = ExprBuilder::createExtract(e, index, bits);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createExtract(e, index, bits);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createZExt(ExprRef e, UINT32 bits) {
-	ExprRef new_expr = ExprBuilder::createZExt(e, bits);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createZExt(e, bits);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createSExt(ExprRef e, UINT32 bits) {
-	ExprRef new_expr = ExprBuilder::createSExt(e, bits);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createSExt(e, bits);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createAdd(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createAdd(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createAdd(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createSub(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createSub(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createSub(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createMul(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createMul(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createMul(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createUDiv(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createUDiv(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createUDiv(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createSDiv(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createSDiv(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createSDiv(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createURem(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createURem(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createURem(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createSRem(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createSRem(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createSRem(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createNeg(ExprRef e) {
-	ExprRef new_expr = ExprBuilder::createNeg(e);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createNeg(e);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createNot(ExprRef e) {
-	ExprRef new_expr = ExprBuilder::createNot(e);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createNot(e);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createAnd(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createAnd(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createAnd(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createOr(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createOr(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createOr(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createXor(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createXor(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createXor(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createShl(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createShl(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createShl(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createLShr(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createLShr(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createLShr(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createAShr(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createAShr(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createAShr(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createEqual(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createEqual(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createEqual(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createDistinct(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createDistinct(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createDistinct(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createUlt(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createUlt(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createUlt(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createUle(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createUle(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createUle(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createUgt(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createUgt(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createUgt(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createUge(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createUge(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createUge(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createSlt(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createSlt(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createSlt(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createSle(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createSle(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createSle(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createSgt(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createSgt(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createSgt(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createSge(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createSge(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createSge(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createLOr(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createLOr(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createLOr(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createLAnd(ExprRef l, ExprRef r) {
-	ExprRef new_expr = ExprBuilder::createLAnd(l, r);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createLAnd(l, r);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CacheExprBuilder::createLNot(ExprRef e) {
-	ExprRef new_expr = ExprBuilder::createLNot(e);
-	return findOrInsert(new_expr);
+  ExprRef new_expr = ExprBuilder::createLNot(e);
+  return findOrInsert(new_expr);
 }
 
-ExprRef CacheExprBuilder::createIte(ExprRef expr_cond, ExprRef expr_true,ExprRef expr_false) {
-	ExprRef new_expr = ExprBuilder::createIte(expr_cond, expr_true,expr_false);
-	return findOrInsert(new_expr);
+ExprRef CacheExprBuilder::createIte(ExprRef expr_cond, ExprRef expr_true,
+                                    ExprRef expr_false) {
+  ExprRef new_expr = ExprBuilder::createIte(expr_cond, expr_true, expr_false);
+  return findOrInsert(new_expr);
 }
 
 ExprRef CommutativeExprBuilder::createAdd(ExprRef l, ExprRef r) {
-	NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (nce_l != NULL && ce_r != NULL)
-		return createAdd(ce_r, nce_l);
+  if (nce_l != NULL && ce_r != NULL)
+    return createAdd(ce_r, nce_l);
 
-	return ExprBuilder::createAdd(l, r);
+  return ExprBuilder::createAdd(l, r);
 }
 
 ExprRef CommutativeExprBuilder::createMul(ExprRef l, ExprRef r) {
-	NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (nce_l != NULL && ce_r != NULL)
-		return createMul(ce_r, nce_l);
+  if (nce_l != NULL && ce_r != NULL)
+    return createMul(ce_r, nce_l);
 
-	return ExprBuilder::createMul(l, r);
+  return ExprBuilder::createMul(l, r);
 }
 
 ExprRef CommutativeExprBuilder::createAnd(ExprRef l, ExprRef r) {
-	NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (nce_l != NULL && ce_r != NULL)
-		return createAnd(ce_r, nce_l);
+  if (nce_l != NULL && ce_r != NULL)
+    return createAnd(ce_r, nce_l);
 
-	return ExprBuilder::createAnd(l, r);
+  return ExprBuilder::createAnd(l, r);
 }
 
 ExprRef CommutativeExprBuilder::createOr(ExprRef l, ExprRef r) {
-	NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (nce_l != NULL && ce_r != NULL)
-		return createOr(ce_r, nce_l);
+  if (nce_l != NULL && ce_r != NULL)
+    return createOr(ce_r, nce_l);
 
-	return ExprBuilder::createOr(l, r);
+  return ExprBuilder::createOr(l, r);
 }
 
 ExprRef CommutativeExprBuilder::createXor(ExprRef l, ExprRef r) {
-	NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (nce_l != NULL && ce_r != NULL)
-		return createXor(ce_r, nce_l);
+  if (nce_l != NULL && ce_r != NULL)
+    return createXor(ce_r, nce_l);
 
-	return ExprBuilder::createXor(l, r);
+  return ExprBuilder::createXor(l, r);
 }
 
 ExprRef CommutativeExprBuilder::createEqual(ExprRef l, ExprRef r) {
-	NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (nce_l != NULL && ce_r != NULL)
-		return createEqual(ce_r, nce_l);
+  if (nce_l != NULL && ce_r != NULL)
+    return createEqual(ce_r, nce_l);
 
-	return ExprBuilder::createEqual(l, r);
+  return ExprBuilder::createEqual(l, r);
 }
 
 ExprRef CommutativeExprBuilder::createDistinct(ExprRef l, ExprRef r) {
-	NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (nce_l != NULL && ce_r != NULL)
-		return createDistinct(ce_r, nce_l);
+  if (nce_l != NULL && ce_r != NULL)
+    return createDistinct(ce_r, nce_l);
 
-	return ExprBuilder::createDistinct(l, r);
+  return ExprBuilder::createDistinct(l, r);
 }
 
 ExprRef CommutativeExprBuilder::createUlt(ExprRef l, ExprRef r) {
-	NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (nce_l != NULL && ce_r != NULL)
-		return createUgt(ce_r, nce_l);
+  if (nce_l != NULL && ce_r != NULL)
+    return createUgt(ce_r, nce_l);
 
-	return ExprBuilder::createUlt(l, r);
+  return ExprBuilder::createUlt(l, r);
 }
 
 ExprRef CommutativeExprBuilder::createUle(ExprRef l, ExprRef r) {
-	NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (nce_l != NULL && ce_r != NULL)
-		return createUge(ce_r, nce_l);
+  if (nce_l != NULL && ce_r != NULL)
+    return createUge(ce_r, nce_l);
 
-	return ExprBuilder::createUle(l, r);
+  return ExprBuilder::createUle(l, r);
 }
 
 ExprRef CommutativeExprBuilder::createUgt(ExprRef l, ExprRef r) {
-	NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (nce_l != NULL && ce_r != NULL)
-		return createUlt(ce_r, nce_l);
+  if (nce_l != NULL && ce_r != NULL)
+    return createUlt(ce_r, nce_l);
 
-	return ExprBuilder::createUgt(l, r);
+  return ExprBuilder::createUgt(l, r);
 }
 
 ExprRef CommutativeExprBuilder::createUge(ExprRef l, ExprRef r) {
-	NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (nce_l != NULL && ce_r != NULL)
-		return createUle(ce_r, nce_l);
+  if (nce_l != NULL && ce_r != NULL)
+    return createUle(ce_r, nce_l);
 
-	return ExprBuilder::createUge(l, r);
+  return ExprBuilder::createUge(l, r);
 }
 
 ExprRef CommutativeExprBuilder::createSlt(ExprRef l, ExprRef r) {
-	NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (nce_l != NULL && ce_r != NULL)
-		return createSgt(ce_r, nce_l);
+  if (nce_l != NULL && ce_r != NULL)
+    return createSgt(ce_r, nce_l);
 
-	return ExprBuilder::createSlt(l, r);
+  return ExprBuilder::createSlt(l, r);
 }
 
 ExprRef CommutativeExprBuilder::createSle(ExprRef l, ExprRef r) {
-	NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (nce_l != NULL && ce_r != NULL)
-		return createSge(ce_r, nce_l);
+  if (nce_l != NULL && ce_r != NULL)
+    return createSge(ce_r, nce_l);
 
-	return ExprBuilder::createSle(l, r);
+  return ExprBuilder::createSle(l, r);
 }
 
 ExprRef CommutativeExprBuilder::createSgt(ExprRef l, ExprRef r) {
-	NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (nce_l != NULL && ce_r != NULL)
-		return createSlt(ce_r, nce_l);
+  if (nce_l != NULL && ce_r != NULL)
+    return createSlt(ce_r, nce_l);
 
-	return ExprBuilder::createSgt(l, r);
+  return ExprBuilder::createSgt(l, r);
 }
 
 ExprRef CommutativeExprBuilder::createSge(ExprRef l, ExprRef r) {
-	NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (nce_l != NULL && ce_r != NULL)
-		return createSle(ce_r, nce_l);
+  if (nce_l != NULL && ce_r != NULL)
+    return createSle(ce_r, nce_l);
 
-	return ExprBuilder::createSge(l, r);
+  return ExprBuilder::createSge(l, r);
 }
 
 ExprRef CommutativeExprBuilder::createLAnd(ExprRef l, ExprRef r) {
-	NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (nce_l != NULL && ce_r != NULL)
-		return createLAnd(ce_r, nce_l);
+  if (nce_l != NULL && ce_r != NULL)
+    return createLAnd(ce_r, nce_l);
 
-	return ExprBuilder::createLAnd(l, r);
+  return ExprBuilder::createLAnd(l, r);
 }
 
 ExprRef CommutativeExprBuilder::createLOr(ExprRef l, ExprRef r) {
-	NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  NonConstantExprRef nce_l = castAs<NonConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (nce_l != NULL && ce_r != NULL)
-		return createLOr(ce_r, nce_l);
+  if (nce_l != NULL && ce_r != NULL)
+    return createLOr(ce_r, nce_l);
 
-	return ExprBuilder::createLOr(l, r);
+  return ExprBuilder::createLOr(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createAShr(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createConstant(ce_l->value().ashr(ce_r->value()), l->bits());
-	}
-	else
-	return ExprBuilder::createAShr(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createConstant(ce_l->value().ashr(ce_r->value()), l->bits());
+  } else
+    return ExprBuilder::createAShr(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createAdd(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createConstant(ce_l->value() + ce_r->value(), l->bits());
-	}
-	else
-	return ExprBuilder::createAdd(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createConstant(ce_l->value() + ce_r->value(), l->bits());
+  } else
+    return ExprBuilder::createAdd(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createAnd(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createConstant(ce_l->value() & ce_r->value(), l->bits());
-	}
-	else
-	return ExprBuilder::createAnd(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createConstant(ce_l->value() & ce_r->value(), l->bits());
+  } else
+    return ExprBuilder::createAnd(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createLShr(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createConstant(ce_l->value().lshr(ce_r->value()), l->bits());
-	}
-	else
-	return ExprBuilder::createLShr(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createConstant(ce_l->value().lshr(ce_r->value()), l->bits());
+  } else
+    return ExprBuilder::createLShr(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createMul(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createConstant(ce_l->value() * ce_r->value(), l->bits());
-	}
-	else
-	return ExprBuilder::createMul(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createConstant(ce_l->value() * ce_r->value(), l->bits());
+  } else
+    return ExprBuilder::createMul(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createOr(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createConstant(ce_l->value() | ce_r->value(), l->bits());
-	}
-	else
-	return ExprBuilder::createOr(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createConstant(ce_l->value() | ce_r->value(), l->bits());
+  } else
+    return ExprBuilder::createOr(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createSDiv(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createConstant(ce_l->value().sdiv(ce_r->value()), l->bits());
-	}
-	else
-	return ExprBuilder::createSDiv(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createConstant(ce_l->value().sdiv(ce_r->value()), l->bits());
+  } else
+    return ExprBuilder::createSDiv(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createSRem(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createConstant(ce_l->value().srem(ce_r->value()), l->bits());
-	}
-	else
-	return ExprBuilder::createSRem(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createConstant(ce_l->value().srem(ce_r->value()), l->bits());
+  } else
+    return ExprBuilder::createSRem(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createSge(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createBool(ce_l->value().sge(ce_r->value()));
-	}
-	else
-	return ExprBuilder::createSge(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createBool(ce_l->value().sge(ce_r->value()));
+  } else
+    return ExprBuilder::createSge(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createSgt(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createBool(ce_l->value().sgt(ce_r->value()));
-	}
-	else
-	return ExprBuilder::createSgt(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createBool(ce_l->value().sgt(ce_r->value()));
+  } else
+    return ExprBuilder::createSgt(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createShl(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createConstant(ce_l->value() << ce_r->value(), l->bits());
-	}
-	else
-	return ExprBuilder::createShl(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createConstant(ce_l->value() << ce_r->value(), l->bits());
+  } else
+    return ExprBuilder::createShl(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createSle(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createBool(ce_l->value().sle(ce_r->value()));
-	}
-	else
-	return ExprBuilder::createSle(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createBool(ce_l->value().sle(ce_r->value()));
+  } else
+    return ExprBuilder::createSle(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createSlt(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createBool(ce_l->value().slt(ce_r->value()));
-	}
-	else
-	return ExprBuilder::createSlt(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createBool(ce_l->value().slt(ce_r->value()));
+  } else
+    return ExprBuilder::createSlt(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createSub(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createConstant(ce_l->value() - ce_r->value(), l->bits());
-	}
-	else
-	return ExprBuilder::createSub(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createConstant(ce_l->value() - ce_r->value(), l->bits());
+  } else
+    return ExprBuilder::createSub(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createUDiv(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createConstant(ce_l->value().udiv(ce_r->value()), l->bits());
-	}
-	else
-	return ExprBuilder::createUDiv(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createConstant(ce_l->value().udiv(ce_r->value()), l->bits());
+  } else
+    return ExprBuilder::createUDiv(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createURem(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createConstant(ce_l->value().urem(ce_r->value()), l->bits());
-	}
-	else
-	return ExprBuilder::createURem(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createConstant(ce_l->value().urem(ce_r->value()), l->bits());
+  } else
+    return ExprBuilder::createURem(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createUge(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createBool(ce_l->value().uge(ce_r->value()));
-	}
-	else
-	return ExprBuilder::createUge(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createBool(ce_l->value().uge(ce_r->value()));
+  } else
+    return ExprBuilder::createUge(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createUgt(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createBool(ce_l->value().ugt(ce_r->value()));
-	}
-	else
-	return ExprBuilder::createUgt(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createBool(ce_l->value().ugt(ce_r->value()));
+  } else
+    return ExprBuilder::createUgt(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createUle(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createBool(ce_l->value().ule(ce_r->value()));
-	}
-	else
-	return ExprBuilder::createUle(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createBool(ce_l->value().ule(ce_r->value()));
+  } else
+    return ExprBuilder::createUle(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createUlt(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createBool(ce_l->value().ult(ce_r->value()));
-	}
-	else
-	return ExprBuilder::createUlt(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createBool(ce_l->value().ult(ce_r->value()));
+  } else
+    return ExprBuilder::createUlt(l, r);
 }
 
 ExprRef ConstantFoldingExprBuilder::createXor(ExprRef l, ExprRef r) {
-	ConstantExprRef ce_l = castAs<ConstantExpr>(l);
-	ConstantExprRef ce_r = castAs<ConstantExpr>(r);
+  ConstantExprRef ce_l = castAs<ConstantExpr>(l);
+  ConstantExprRef ce_r = castAs<ConstantExpr>(r);
 
-	if (ce_l != NULL && ce_r != NULL) {
-		QSYM_ASSERT(l->bits() == r->bits());
-		return createConstant(ce_l->value() ^ ce_r->value(), l->bits());
-	}
-	else
-	return ExprBuilder::createXor(l, r);
+  if (ce_l != NULL && ce_r != NULL) {
+    QSYM_ASSERT(l->bits() == r->bits());
+    return createConstant(ce_l->value() ^ ce_r->value(), l->bits());
+  } else
+    return ExprBuilder::createXor(l, r);
 }
 
 ExprRef PruneExprBuilder::createZExt(ExprRef e, UINT32 bits) {
-	ExprRef ref = ExprBuilder::createZExt(e, bits);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createZExt(e, bits);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createSExt(ExprRef e, UINT32 bits) {
-	ExprRef ref = ExprBuilder::createSExt(e, bits);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createSExt(e, bits);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createAdd(ExprRef l, ExprRef r) {
-	ExprRef ref = ExprBuilder::createAdd(l, r);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createAdd(l, r);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createSub(ExprRef l, ExprRef r) {
-	ExprRef ref = ExprBuilder::createSub(l, r);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createSub(l, r);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createMul(ExprRef l, ExprRef r) {
-	ExprRef ref = ExprBuilder::createMul(l, r);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createMul(l, r);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createUDiv(ExprRef l, ExprRef r) {
-	ExprRef ref = ExprBuilder::createUDiv(l, r);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createUDiv(l, r);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createSDiv(ExprRef l, ExprRef r) {
-	ExprRef ref = ExprBuilder::createSDiv(l, r);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createSDiv(l, r);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createURem(ExprRef l, ExprRef r) {
-	ExprRef ref = ExprBuilder::createURem(l, r);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createURem(l, r);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createSRem(ExprRef l, ExprRef r) {
-	ExprRef ref = ExprBuilder::createSRem(l, r);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createSRem(l, r);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createNeg(ExprRef e) {
-	ExprRef ref = ExprBuilder::createNeg(e);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createNeg(e);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createNot(ExprRef e) {
-	ExprRef ref = ExprBuilder::createNot(e);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createNot(e);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createAnd(ExprRef l, ExprRef r) {
-	ExprRef ref = ExprBuilder::createAnd(l, r);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createAnd(l, r);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createOr(ExprRef l, ExprRef r) {
-	ExprRef ref = ExprBuilder::createOr(l, r);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createOr(l, r);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createXor(ExprRef l, ExprRef r) {
-	ExprRef ref = ExprBuilder::createXor(l, r);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createXor(l, r);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createShl(ExprRef l, ExprRef r) {
-	ExprRef ref = ExprBuilder::createShl(l, r);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createShl(l, r);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createLShr(ExprRef l, ExprRef r) {
-	ExprRef ref = ExprBuilder::createLShr(l, r);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createLShr(l, r);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createAShr(ExprRef l, ExprRef r) {
-	ExprRef ref = ExprBuilder::createAShr(l, r);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createAShr(l, r);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createLOr(ExprRef l, ExprRef r) {
-	ExprRef ref = ExprBuilder::createLOr(l, r);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createLOr(l, r);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createLAnd(ExprRef l, ExprRef r) {
-	ExprRef ref = ExprBuilder::createLAnd(l, r);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createLAnd(l, r);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
 ExprRef PruneExprBuilder::createLNot(ExprRef e) {
-	ExprRef ref = ExprBuilder::createLNot(e);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+  ExprRef ref = ExprBuilder::createLNot(e);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
 
-ExprRef PruneExprBuilder::createIte(ExprRef expr_cond, ExprRef expr_true,ExprRef expr_false) {
-	ExprRef ref = ExprBuilder::createIte(expr_cond, expr_true,expr_false);
-	g_call_stack_manager.updateBitmap();
-	if (g_call_stack_manager.isInteresting())
-		return ref;
-	else
-		return ref->evaluate();
+ExprRef PruneExprBuilder::createIte(ExprRef expr_cond, ExprRef expr_true,
+                                    ExprRef expr_false) {
+  ExprRef ref = ExprBuilder::createIte(expr_cond, expr_true, expr_false);
+  g_call_stack_manager.updateBitmap();
+  if (g_call_stack_manager.isInteresting())
+    return ref;
+  else
+    return ref->evaluate();
 }
-
 
 //clang-format on
 
