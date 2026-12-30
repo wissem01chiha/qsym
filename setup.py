@@ -64,7 +64,7 @@ def get_pin():
 
 get_pin()
 setup(name='qsym',
-      version='0.1',
+      version='0.1.0',
       description='Concolic execution based fuzzer',
       cmdclass={'build':MyBuild},
       packages=packages,

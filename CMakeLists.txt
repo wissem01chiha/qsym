@@ -25,13 +25,12 @@
 cmake_minimum_required(VERSION 3.24 FATAL_ERROR)
 
 if(NOT UNIX)
-    message(FATAL_ERROR "Qsym is Supported Only On Unix Platforms")
+    message(FATAL_ERROR "Qsym is supported only on unix platforms")
 endif()
 
-project(Qsym VERSION)
+project(Qsym VERSION 0.1.0)
 
-set(PROJECT_DESCRIPTION
-    "A Practical Concolic Execution Engine Tailored for Hybrid Fuzzing")
+set(PROJECT_DESCRIPTION  "A Practical Concolic Execution Engine Tailored for Hybrid Fuzzing")
 set(PROJECT_HOMEPAGE_URL "https://github.com/wissem01chiha/qsym")
 
 set(CMAKE_CXX_STANDARD 17)
@@ -40,15 +39,19 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake")
 
 option(QSYM_TESTS_TARGETS "Enable building Qsym custom cmake test targts" OFF)
+option(QSYM_BUILD_INSTALL_AFL "Enable builidng and install Qsym AFL toolchain" OFF)
 option(QSYM_BUILD_SHARED_LIBS "Enable building Qsym shared targets" OFF)
-set(Z3_VERSION
-    "4.5.0"
-    CACHE STRING "Z3 version to use.")
+option(QSYM_BUILD_INSTALL "Enable Qsym install rules generation" ON)
 
+set(QSYM_TARGET_ARCH_IA32 1)
+set(Z3_VERSION "4.5.0" CACHE STRING "Z3 version to use.")
 set(QSYM_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/qsym/pintool")
 
 include(LLVM)
 include(Z3)
+if(QSYM_BUILD_INSTALL_AFL)
+    include(AFL)
+endif()
 
 add_subdirectory(third_party)
 
@@ -95,4 +98,8 @@ target_include_directories(QsymStatic PUBLIC ${PIN_INCLUDE_DIRS})
 
 if(QSYM_TESTS_TARGETS)
     add_subdirectory(tests)
+endif()
+
+if(QSYM_BUILD_INSTALL)
+    include(insatll)
 endif()

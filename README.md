@@ -16,6 +16,8 @@ https://www.usenix.org/conference/usenixsecurity18/presentation/yun
 
 More Info : https://ubuntu.com/developers/docs/reference/availability/llvm/
 
+Two target builds: In hybrid mode, you typically compile an AFL-instrumented binary for afl-fuzz and a non-instrumented binary for QSYM (since PIN doesn't play nicely with AFL's shared-memory instrumentation).
+
 ## Installation
 
 Qsym is very old tool, and mainly designed for older ubuntu version (14.0 and 16.0 )which include old LLVM comptaibilty packages (3.8 and 4.0)
@@ -38,6 +40,8 @@ $ virtualenv venv
 $ source venv/bin/activate
 $ pip install .
 ~~~~
+
+python3 -m pip install --upgrade build
 
 ## Installation using Docker
 

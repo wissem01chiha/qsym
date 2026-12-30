@@ -38,7 +38,9 @@ string(REPLACE "cmake_minimum_required(VERSION 2.8.12)"
 string(
     REPLACE
         "cmake_policy(SET CMP0054 OLD)"
-        "if(CMAKE_VERSION VERSION_LESS \"4.0\")\n cmake_policy(SET CMP0054 OLD)\n else()\n cmake_policy(SET CMP0054 NEW)\n endif()"
+        "if(CMAKE_VERSION VERSION_LESS \"4.0\")\n
+         cmake_policy(SET CMP0054 OLD)\n else()\n
+         cmake_policy(SET CMP0054 NEW)\n endif()"
         CONTENT
         "${CONTENT}")
 
